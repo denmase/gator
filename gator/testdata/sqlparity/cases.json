@@ -3181,6 +3181,63 @@
    "known_divergence": ""
   },
   {
+   "name": "explode/count-rows-ignores-ghost-rows",
+   "dsl": {
+    "groupBy": [
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "count_rows",
+      "alias": "n_rows"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_rows": "0/1"
+    },
+    {
+     "loans.product_type": "auto",
+     "tot_os": "168028809/20",
+     "n_rows": "25/1"
+    },
+    {
+     "loans.product_type": "credit card",
+     "tot_os": "126406557/20",
+     "n_rows": "18/1"
+    },
+    {
+     "loans.product_type": "mortgage",
+     "tot_os": "577509327/50",
+     "n_rows": "26/1"
+    },
+    {
+     "loans.product_type": "paylater",
+     "tot_os": "41465479/10",
+     "n_rows": "18/1"
+    },
+    {
+     "loans.product_type": "personal loan",
+     "tot_os": "735626321/100",
+     "n_rows": "18/1"
+    }
+   ],
+   "note": "the NULL-product group holds only ghost rows: count_rows = 0 elements, sum = NULL",
+   "known_divergence": ""
+  },
+  {
    "name": "explode/dept-x-product-parent-measure",
    "dsl": {
     "groupBy": [

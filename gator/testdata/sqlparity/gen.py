@@ -334,6 +334,16 @@ add("explode/product-only-parent-measure-distinct-customers",
     rows, [("loans.product_type", "product_type")], ["tot_os", "salary"], ["n_loans"],
     note="expected: each customer's salary once per product group (distinct customers)")
 
+# count_rows over an array field while exploding: ghost rows (parents without elements) hold no element
+rows = q("""SELECT l.product_type product_type, COUNT(l.id) n, SUM(l.outstanding_c) s
+            FROM customer c LEFT JOIN loan l ON l.customer_id=c.id GROUP BY l.product_type""")
+for r in rows:
+    r["n_rows"], r["tot_os"] = r["n"], r["s"]
+add("explode/count-rows-ignores-ghost-rows",
+    {"groupBy": ["loans.product_type"], "aggregations": [agg("loans.outstanding", "count_rows", "n_rows"), agg("loans.outstanding", "sum", "tot_os")]},
+    rows, [("loans.product_type", "product_type")], ["tot_os"], ["n_rows"],
+    note="the NULL-product group holds only ghost rows: count_rows = 0 elements, sum = NULL")
+
 # explode with parent-level group column that is NOT unique per customer (dept)
 sal_rows = q("""SELECT dept, product_type, SUM(salary_c) sal, SUM(os) s FROM (
                   SELECT c.id cid, c.dept dept, c.salary_c salary_c, l.product_type product_type, SUM(l.outstanding_c) os

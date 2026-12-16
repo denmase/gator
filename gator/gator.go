@@ -693,6 +693,10 @@ func aggregateExplodedTransparent(filtered []map[string]interface{}, req Aggrega
 			if isArrayField {
 				for _, r := range rows {
 					element, _ := GetFieldValue(r, explodePath)
+					if element == nil {
+						// Ghost row of a parent without elements: no element to count.
+						continue
+					}
 					elementMap, _ := element.(map[string]interface{})
 					if !inConfiguredDateWindow(elementMap, agg.Params) {
 						continue
@@ -783,6 +787,10 @@ func aggregateExploded(filtered []map[string]interface{}, req AggregateRequest, 
 				// Array-level field: aggregate across all flat rows.
 				for _, r := range rows {
 					element, _ := GetFieldValue(r, explodePath)
+					if element == nil {
+						// Ghost row of a parent without elements: no element to count.
+						continue
+					}
 					elementMap, _ := element.(map[string]interface{})
 					if !inConfiguredDateWindow(elementMap, agg.Params) {
 						continue
