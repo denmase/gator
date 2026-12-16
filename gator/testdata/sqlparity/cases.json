@@ -1,0 +1,9741 @@
+{
+ "reference_date": "2026-04-30",
+ "cases": [
+  {
+   "name": "parent/group-by-dept",
+   "dsl": {
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot_sal"
+     },
+     {
+      "field": "salary",
+      "op": "avg",
+      "alias": "avg_sal"
+     },
+     {
+      "field": "salary",
+      "op": "min",
+      "alias": "min_sal"
+     },
+     {
+      "field": "salary",
+      "op": "max",
+      "alias": "max_sal"
+     },
+     {
+      "field": "name",
+      "op": "count_rows",
+      "alias": "n_rows"
+     },
+     {
+      "field": "city",
+      "op": "count_distinct",
+      "alias": "d_city"
+     },
+     {
+      "field": "city",
+      "op": "count",
+      "alias": "n_city"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot_sal": "18314734/25",
+     "avg_sal": "18314734/425",
+     "min_sal": "66076/5",
+     "max_sal": "8551731/100",
+     "n_rows": "17/1",
+     "d_city": "4/1",
+     "n_city": "14/1"
+    },
+    {
+     "dept": "IT",
+     "tot_sal": "26012573/100",
+     "avg_sal": "26012573/600",
+     "min_sal": "597827/50",
+     "max_sal": "3029071/50",
+     "n_rows": "7/1",
+     "d_city": "3/1",
+     "n_city": "6/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot_sal": "38205143/100",
+     "avg_sal": "38205143/600",
+     "min_sal": "168883/5",
+     "max_sal": "401277/5",
+     "n_rows": "8/1",
+     "d_city": "2/1",
+     "n_city": "5/1"
+    },
+    {
+     "dept": "Ops",
+     "tot_sal": "54263419/100",
+     "avg_sal": "54263419/1200",
+     "min_sal": "59309/4",
+     "max_sal": "8180311/100",
+     "n_rows": "14/1",
+     "d_city": "4/1",
+     "n_city": "10/1"
+    },
+    {
+     "dept": "Risk",
+     "tot_sal": "2365859/4",
+     "avg_sal": "2365859/56",
+     "min_sal": "0/1",
+     "max_sal": "4073361/50",
+     "n_rows": "14/1",
+     "d_city": "4/1",
+     "n_city": "11/1"
+    }
+   ],
+   "note": "SUM/AVG/MIN/MAX ignore NULL salary; COUNT(col) ignores NULL; count_distinct ignores NULL",
+   "known_divergence": ""
+  },
+  {
+   "name": "parent/no-group",
+   "dsl": {
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     },
+     {
+      "field": "id",
+      "op": "count",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "max",
+      "alias": "mx"
+     }
+    ]
+   },
+   "group_cols": [],
+   "expected": [
+    {
+     "tot": "125443273/50",
+     "mx": "8551731/100",
+     "n": "60/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "parent/empty-set-no-group",
+   "dsl": {
+    "where": {
+     "dept": {
+      "$eq": "NoSuchDept"
+     }
+    },
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     },
+     {
+      "field": "salary",
+      "op": "max",
+      "alias": "mx"
+     },
+     {
+      "field": "salary",
+      "op": "count",
+      "alias": "n"
+     }
+    ]
+   },
+   "group_cols": [],
+   "expected": [
+    {
+     "tot": null,
+     "mx": null,
+     "n": "0/1"
+    }
+   ],
+   "note": "SQL: SUM/MAX over zero rows is NULL, COUNT is 0 (a single row is still returned)",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/eq",
+   "dsl": {
+    "where": {
+     "dept": {
+      "$eq": "IT"
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "IT",
+     "tot": "26012573/100",
+     "n": "7/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/in",
+   "dsl": {
+    "where": {
+     "dept": {
+      "$in": [
+       "IT",
+       "Risk"
+      ]
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "IT",
+     "tot": "26012573/100",
+     "n": "7/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "2365859/4",
+     "n": "14/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/gte-lt-and",
+   "dsl": {
+    "where": {
+     "salary": {
+      "$gte": 20000,
+      "$lt": 60000
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "47055477/100",
+     "n": "11/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "18758777/100",
+     "n": "4/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "9000481/100",
+     "n": "2/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "221857/1",
+     "n": "6/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "12899269/50",
+     "n": "7/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/between",
+   "dsl": {
+    "where": {
+     "salary": {
+      "$between": [
+       15000,
+       50000
+      ]
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "9898848/25",
+     "n": "11/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "2109726/25",
+     "n": "2/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "168883/5",
+     "n": "1/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "23729049/100",
+     "n": "7/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "21910541/100",
+     "n": "7/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/contains",
+   "dsl": {
+    "where": {
+     "name": {
+      "$contains": "cust1"
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "5491384/25",
+     "n": "4/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "3435388/25",
+     "n": "5/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "2130731/50",
+     "n": "1/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/null",
+   "dsl": {
+    "where": {
+     "city": {
+      "$null": true
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "14674107/100",
+     "n": "3/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "3029071/50",
+     "n": "1/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "20119899/100",
+     "n": "3/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "2419714/25",
+     "n": "4/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "546018/5",
+     "n": "3/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/notnull",
+   "dsl": {
+    "where": {
+     "city": {
+      "$notnull": true
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "58584829/100",
+     "n": "14/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "19954431/100",
+     "n": "6/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "4521311/25",
+     "n": "5/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "44584563/100",
+     "n": "10/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "9645223/20",
+     "n": "11/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/multi-field",
+   "dsl": {
+    "where": {
+     "dept": {
+      "$eq": "IT"
+     },
+     "city": {
+      "$eq": "Jakarta"
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "IT",
+     "tot": null,
+     "n": "1/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "where/ne-excludes-null",
+   "dsl": {
+    "where": {
+     "city": {
+      "$ne": "Jakarta"
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "23169061/50",
+     "n": "11/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "19954431/100",
+     "n": "5/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "4521311/25",
+     "n": "5/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "34250833/100",
+     "n": "7/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "38344713/100",
+     "n": "9/1"
+    }
+   ],
+   "note": "three-valued logic",
+   "known_divergence": "SQL: NULL <> 'Jakarta' is UNKNOWN so NULL rows are excluded; gator $ne keeps null/missing rows"
+  },
+  {
+   "name": "where/nin-excludes-null",
+   "dsl": {
+    "where": {
+     "city": {
+      "$nin": [
+       "Jakarta",
+       "Bandung"
+      ]
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "4507077/20",
+     "n": "5/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "8845479/100",
+     "n": "2/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "5579471/50",
+     "n": "3/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "28337027/100",
+     "n": "5/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "30953931/100",
+     "n": "8/1"
+    }
+   ],
+   "note": "three-valued logic",
+   "known_divergence": "SQL: NULL NOT IN (...) is UNKNOWN so NULL rows are excluded; gator $nin keeps null/missing rows"
+  },
+  {
+   "name": "where/gt-null-salary",
+   "dsl": {
+    "where": {
+     "salary": {
+      "$gt": 0
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "id",
+      "op": "count_rows",
+      "alias": "n"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot": "18314734/25",
+     "n": "17/1"
+    },
+    {
+     "dept": "IT",
+     "tot": "26012573/100",
+     "n": "6/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot": "38205143/100",
+     "n": "6/1"
+    },
+    {
+     "dept": "Ops",
+     "tot": "54263419/100",
+     "n": "12/1"
+    },
+    {
+     "dept": "Risk",
+     "tot": "2365859/4",
+     "n": "13/1"
+    }
+   ],
+   "note": "NULL salary and salary 0 are not > 0",
+   "known_divergence": ""
+  },
+  {
+   "name": "loans/per-customer-all-ops",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "avg",
+      "alias": "avg_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "min",
+      "alias": "min_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "max",
+      "alias": "max_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "count",
+      "alias": "cnt_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     },
+     {
+      "field": "loans.product_type",
+      "op": "count_distinct",
+      "alias": "n_prod"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_os": "0/1",
+     "avg_os": "0/1",
+     "min_os": "0/1",
+     "max_os": "0/1",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust04",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust05",
+     "tot_os": "-25/1",
+     "avg_os": "-25/1",
+     "min_os": "-25/1",
+     "max_os": "-25/1",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust06",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_os": "32683929/25",
+     "avg_os": "32683929/125",
+     "min_os": "2715269/50",
+     "max_os": "17748771/50",
+     "cnt_os": "5/1",
+     "n_loans": "6/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust08",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_os": "69461837/100",
+     "avg_os": "69461837/100",
+     "min_os": "69461837/100",
+     "max_os": "69461837/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust10",
+     "tot_os": "57311103/100",
+     "avg_os": "57311103/100",
+     "min_os": "57311103/100",
+     "max_os": "57311103/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust11",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_os": "19857169/100",
+     "avg_os": "19857169/100",
+     "min_os": "19857169/100",
+     "max_os": "19857169/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust14",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_os": "82889871/25",
+     "avg_os": "27629957/50",
+     "min_os": "4676863/25",
+     "max_os": "38119627/50",
+     "cnt_os": "6/1",
+     "n_loans": "6/1",
+     "n_prod": "5/1"
+    },
+    {
+     "name": "cust16",
+     "tot_os": "70665871/100",
+     "avg_os": "70665871/100",
+     "min_os": "70665871/100",
+     "max_os": "70665871/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust17",
+     "tot_os": "11077118/25",
+     "avg_os": "5538559/25",
+     "min_os": "10615747/50",
+     "max_os": "11538489/50",
+     "cnt_os": "2/1",
+     "n_loans": "3/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust18",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_os": "7473019/20",
+     "avg_os": "7473019/20",
+     "min_os": "7473019/20",
+     "max_os": "7473019/20",
+     "cnt_os": "1/1",
+     "n_loans": "2/1",
+     "n_prod": "2/1"
+    },
+    {
+     "name": "cust20",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_os": "28873791/10",
+     "avg_os": "9624597/20",
+     "min_os": "5330761/50",
+     "max_os": "17625157/25",
+     "cnt_os": "6/1",
+     "n_loans": "6/1",
+     "n_prod": "4/1"
+    },
+    {
+     "name": "cust22",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_os": "19194894/25",
+     "avg_os": "9597447/25",
+     "min_os": "393313/20",
+     "max_os": "74813011/100",
+     "cnt_os": "2/1",
+     "n_loans": "3/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust24",
+     "tot_os": "54849539/25",
+     "avg_os": "54849539/125",
+     "min_os": "29193953/100",
+     "max_os": "13067291/20",
+     "cnt_os": "5/1",
+     "n_loans": "6/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust25",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_os": "28676069/100",
+     "avg_os": "28676069/100",
+     "min_os": "28676069/100",
+     "max_os": "28676069/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust27",
+     "tot_os": "26027172/25",
+     "avg_os": "13013586/25",
+     "min_os": "15269607/50",
+     "max_os": "36784737/50",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "2/1"
+    },
+    {
+     "name": "cust28",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_os": "17743678/25",
+     "avg_os": "17743678/25",
+     "min_os": "17743678/25",
+     "max_os": "17743678/25",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust30",
+     "tot_os": "97925909/50",
+     "avg_os": "97925909/250",
+     "min_os": "2020462/25",
+     "max_os": "77593027/100",
+     "cnt_os": "5/1",
+     "n_loans": "6/1",
+     "n_prod": "4/1"
+    },
+    {
+     "name": "cust31",
+     "tot_os": "100452101/100",
+     "avg_os": "100452101/300",
+     "min_os": "8775187/100",
+     "max_os": "79196049/100",
+     "cnt_os": "3/1",
+     "n_loans": "3/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust32",
+     "tot_os": "13761897/20",
+     "avg_os": "13761897/20",
+     "min_os": "13761897/20",
+     "max_os": "13761897/20",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust33",
+     "tot_os": "1976454/5",
+     "avg_os": "1976454/5",
+     "min_os": "1976454/5",
+     "max_os": "1976454/5",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust34",
+     "tot_os": "63691807/50",
+     "avg_os": "63691807/200",
+     "min_os": "1774407/50",
+     "max_os": "32824491/50",
+     "cnt_os": "4/1",
+     "n_loans": "6/1",
+     "n_prod": "4/1"
+    },
+    {
+     "name": "cust35",
+     "tot_os": "1009812/25",
+     "avg_os": "1009812/25",
+     "min_os": "1009812/25",
+     "max_os": "1009812/25",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust36",
+     "tot_os": "5652893/50",
+     "avg_os": "5652893/50",
+     "min_os": "5652893/50",
+     "max_os": "5652893/50",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust37",
+     "tot_os": "35135281/50",
+     "avg_os": "35135281/50",
+     "min_os": "35135281/50",
+     "max_os": "35135281/50",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust38",
+     "tot_os": "9984007/10",
+     "avg_os": "9984007/20",
+     "min_os": "32161637/100",
+     "max_os": "67678433/100",
+     "cnt_os": "2/1",
+     "n_loans": "3/1",
+     "n_prod": "3/1"
+    },
+    {
+     "name": "cust39",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_os": "7454971/100",
+     "avg_os": "7454971/100",
+     "min_os": "7454971/100",
+     "max_os": "7454971/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust41",
+     "tot_os": "12532284/25",
+     "avg_os": "12532284/25",
+     "min_os": "12532284/25",
+     "max_os": "12532284/25",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust42",
+     "tot_os": "100983121/100",
+     "avg_os": "100983121/200",
+     "min_os": "26994649/100",
+     "max_os": "18497118/25",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "2/1"
+    },
+    {
+     "name": "cust43",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_os": "14869059/20",
+     "avg_os": "14869059/20",
+     "min_os": "14869059/20",
+     "max_os": "14869059/20",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust45",
+     "tot_os": "33481577/25",
+     "avg_os": "33481577/75",
+     "min_os": "26500753/100",
+     "max_os": "55968391/100",
+     "cnt_os": "3/1",
+     "n_loans": "3/1",
+     "n_prod": "2/1"
+    },
+    {
+     "name": "cust46",
+     "tot_os": "15151207/25",
+     "avg_os": "15151207/25",
+     "min_os": "15151207/25",
+     "max_os": "15151207/25",
+     "cnt_os": "1/1",
+     "n_loans": "2/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_os": "30091753/100",
+     "avg_os": "30091753/100",
+     "min_os": "30091753/100",
+     "max_os": "30091753/100",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust49",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust50",
+     "tot_os": "107829507/100",
+     "avg_os": "107829507/200",
+     "min_os": "36636769/100",
+     "max_os": "35596369/50",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust51",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_os": "3985801/10",
+     "avg_os": "3985801/10",
+     "min_os": "3985801/10",
+     "max_os": "3985801/10",
+     "cnt_os": "1/1",
+     "n_loans": "1/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust53",
+     "tot_os": "23396497/10",
+     "avg_os": "23396497/60",
+     "min_os": "3110207/100",
+     "max_os": "3960788/5",
+     "cnt_os": "6/1",
+     "n_loans": "6/1",
+     "n_prod": "5/1"
+    },
+    {
+     "name": "cust54",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_os": "50931187/100",
+     "avg_os": "50931187/200",
+     "min_os": "9908423/100",
+     "max_os": "10255691/25",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust56",
+     "tot_os": "124251571/50",
+     "avg_os": "124251571/250",
+     "min_os": "7338131/50",
+     "max_os": "3445764/5",
+     "cnt_os": "5/1",
+     "n_loans": "6/1",
+     "n_prod": "4/1"
+    },
+    {
+     "name": "cust57",
+     "tot_os": "121203103/100",
+     "avg_os": "121203103/200",
+     "min_os": "13086318/25",
+     "max_os": "68857831/100",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "1/1"
+    },
+    {
+     "name": "cust58",
+     "tot_os": "1972129/4",
+     "avg_os": "1972129/8",
+     "min_os": "6719213/50",
+     "max_os": "35864799/100",
+     "cnt_os": "2/1",
+     "n_loans": "2/1",
+     "n_prod": "2/1"
+    },
+    {
+     "name": "cust59",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "cnt_os": "0/1",
+     "n_loans": "0/1",
+     "n_prod": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_os": "200928917/100",
+     "avg_os": "200928917/600",
+     "min_os": "694249/25",
+     "max_os": "29845597/50",
+     "cnt_os": "6/1",
+     "n_loans": "6/1",
+     "n_prod": "4/1"
+    }
+   ],
+   "note": "LEFT JOIN semantics: customers without loans stay; SUM/MIN/MAX/AVG NULL, COUNT 0; NULL outstanding ignored",
+   "known_divergence": ""
+  },
+  {
+   "name": "loans/weighted-avg-by-dept",
+   "dsl": {
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "avg",
+      "alias": "avg_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot_os": "898499307/100",
+     "avg_os": "299499769/800",
+     "n_loans": "31/1"
+    },
+    {
+     "dept": "IT",
+     "tot_os": "30483791/5",
+     "avg_os": "30483791/70",
+     "n_loans": "15/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot_os": "114934049/50",
+     "avg_os": "114934049/300",
+     "n_loans": "6/1"
+    },
+    {
+     "dept": "Ops",
+     "tot_os": "437038531/50",
+     "avg_os": "437038531/1100",
+     "n_loans": "25/1"
+    },
+    {
+     "dept": "Risk",
+     "tot_os": "291339077/25",
+     "avg_os": "291339077/650",
+     "n_loans": "28/1"
+    }
+   ],
+   "note": "AVG is over all loans of the group (weighted), not mean of per-customer means",
+   "known_divergence": ""
+  },
+  {
+   "name": "loans/global-no-group",
+   "dsl": {
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n"
+     }
+    ]
+   },
+   "group_cols": [],
+   "expected": [
+    {
+     "tot": "755495319/20",
+     "n": "105/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "mixed/parent-and-array-in-standard-mode",
+   "dsl": {
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "tot_sal"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot_sal": "18314734/25",
+     "tot_os": "898499307/100"
+    },
+    {
+     "dept": "IT",
+     "tot_sal": "26012573/100",
+     "tot_os": "30483791/5"
+    },
+    {
+     "dept": "Marketing",
+     "tot_sal": "38205143/100",
+     "tot_os": "114934049/50"
+    },
+    {
+     "dept": "Ops",
+     "tot_sal": "54263419/100",
+     "tot_os": "437038531/50"
+    },
+    {
+     "dept": "Risk",
+     "tot_sal": "2365859/4",
+     "tot_os": "291339077/25"
+    }
+   ],
+   "note": "salary is summed once per customer (not once per loan)",
+   "known_divergence": ""
+  },
+  {
+   "name": "explode/customer-x-product-with-ghost-rows",
+   "dsl": {
+    "groupBy": [
+     "name",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "avg",
+      "alias": "avg_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "min",
+      "alias": "min_os"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "max",
+      "alias": "max_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "name",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust02",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust03",
+     "loans.product_type": "auto",
+     "tot_os": "0/1",
+     "avg_os": "0/1",
+     "min_os": "0/1",
+     "max_os": "0/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust04",
+     "loans.product_type": "paylater",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust05",
+     "loans.product_type": "credit card",
+     "tot_os": "-25/1",
+     "avg_os": "-25/1",
+     "min_os": "-25/1",
+     "max_os": "-25/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust06",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "auto",
+     "tot_os": "31728427/100",
+     "avg_os": "31728427/100",
+     "min_os": "31728427/100",
+     "max_os": "31728427/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "mortgage",
+     "tot_os": "7860277/25",
+     "avg_os": "7860277/25",
+     "min_os": "7860277/25",
+     "max_os": "7860277/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "paylater",
+     "tot_os": "67566181/100",
+     "avg_os": "67566181/300",
+     "min_os": "2715269/50",
+     "max_os": "17748771/50",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust08",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust09",
+     "loans.product_type": "credit card",
+     "tot_os": "69461837/100",
+     "avg_os": "69461837/100",
+     "min_os": "69461837/100",
+     "max_os": "69461837/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust10",
+     "loans.product_type": "mortgage",
+     "tot_os": "57311103/100",
+     "avg_os": "57311103/100",
+     "min_os": "57311103/100",
+     "max_os": "57311103/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust11",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust12",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust13",
+     "loans.product_type": "auto",
+     "tot_os": "19857169/100",
+     "avg_os": "19857169/100",
+     "min_os": "19857169/100",
+     "max_os": "19857169/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust14",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "auto",
+     "tot_os": "54994673/100",
+     "avg_os": "54994673/100",
+     "min_os": "54994673/100",
+     "max_os": "54994673/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "credit card",
+     "tot_os": "17324018/25",
+     "avg_os": "17324018/25",
+     "min_os": "17324018/25",
+     "max_os": "17324018/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "mortgage",
+     "tot_os": "47473353/50",
+     "avg_os": "47473353/100",
+     "min_os": "4676863/25",
+     "max_os": "38119627/50",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "paylater",
+     "tot_os": "10680366/25",
+     "avg_os": "10680366/25",
+     "min_os": "10680366/25",
+     "max_os": "10680366/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "personal loan",
+     "tot_os": "69600569/100",
+     "avg_os": "69600569/100",
+     "min_os": "69600569/100",
+     "max_os": "69600569/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust16",
+     "loans.product_type": "personal loan",
+     "tot_os": "70665871/100",
+     "avg_os": "70665871/100",
+     "min_os": "70665871/100",
+     "max_os": "70665871/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "credit card",
+     "tot_os": "10615747/50",
+     "avg_os": "10615747/50",
+     "min_os": "10615747/50",
+     "max_os": "10615747/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "mortgage",
+     "tot_os": "11538489/50",
+     "avg_os": "11538489/50",
+     "min_os": "11538489/50",
+     "max_os": "11538489/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "personal loan",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust18",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "credit card",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "paylater",
+     "tot_os": "7473019/20",
+     "avg_os": "7473019/20",
+     "min_os": "7473019/20",
+     "max_os": "7473019/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust20",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "auto",
+     "tot_os": "72303149/50",
+     "avg_os": "72303149/150",
+     "min_os": "5330761/50",
+     "max_os": "17625157/25",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "credit card",
+     "tot_os": "61597473/100",
+     "avg_os": "61597473/100",
+     "min_os": "61597473/100",
+     "max_os": "61597473/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "mortgage",
+     "tot_os": "10413631/50",
+     "avg_os": "10413631/50",
+     "min_os": "10413631/50",
+     "max_os": "10413631/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "paylater",
+     "tot_os": "61706877/100",
+     "avg_os": "61706877/100",
+     "min_os": "61706877/100",
+     "max_os": "61706877/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust22",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "credit card",
+     "tot_os": "393313/20",
+     "avg_os": "393313/20",
+     "min_os": "393313/20",
+     "max_os": "393313/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "mortgage",
+     "tot_os": "74813011/100",
+     "avg_os": "74813011/100",
+     "min_os": "74813011/100",
+     "max_os": "74813011/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "paylater",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "auto",
+     "tot_os": "41876607/50",
+     "avg_os": "41876607/100",
+     "min_os": "29193953/100",
+     "max_os": "54559261/100",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "mortgage",
+     "tot_os": "13067291/20",
+     "avg_os": "13067291/20",
+     "min_os": "13067291/20",
+     "max_os": "13067291/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "paylater",
+     "tot_os": "70308487/100",
+     "avg_os": "70308487/200",
+     "min_os": "1553274/5",
+     "max_os": "39243007/100",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust25",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust26",
+     "loans.product_type": "auto",
+     "tot_os": "28676069/100",
+     "avg_os": "28676069/100",
+     "min_os": "28676069/100",
+     "max_os": "28676069/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "mortgage",
+     "tot_os": "36784737/50",
+     "avg_os": "36784737/50",
+     "min_os": "36784737/50",
+     "max_os": "36784737/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "personal loan",
+     "tot_os": "15269607/50",
+     "avg_os": "15269607/50",
+     "min_os": "15269607/50",
+     "max_os": "15269607/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust28",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust29",
+     "loans.product_type": "personal loan",
+     "tot_os": "17743678/25",
+     "avg_os": "17743678/25",
+     "min_os": "17743678/25",
+     "max_os": "17743678/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "auto",
+     "tot_os": "43893129/50",
+     "avg_os": "14631043/50",
+     "min_os": "2020462/25",
+     "max_os": "51815461/100",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "credit card",
+     "tot_os": "30472533/100",
+     "avg_os": "30472533/100",
+     "min_os": "30472533/100",
+     "max_os": "30472533/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "mortgage",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "personal loan",
+     "tot_os": "77593027/100",
+     "avg_os": "77593027/100",
+     "min_os": "77593027/100",
+     "max_os": "77593027/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "auto",
+     "tot_os": "8775187/100",
+     "avg_os": "8775187/100",
+     "min_os": "8775187/100",
+     "max_os": "8775187/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "credit card",
+     "tot_os": "79196049/100",
+     "avg_os": "79196049/100",
+     "min_os": "79196049/100",
+     "max_os": "79196049/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "paylater",
+     "tot_os": "2496173/20",
+     "avg_os": "2496173/20",
+     "min_os": "2496173/20",
+     "max_os": "2496173/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust32",
+     "loans.product_type": "mortgage",
+     "tot_os": "13761897/20",
+     "avg_os": "13761897/20",
+     "min_os": "13761897/20",
+     "max_os": "13761897/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust33",
+     "loans.product_type": "mortgage",
+     "tot_os": "1976454/5",
+     "avg_os": "1976454/5",
+     "min_os": "1976454/5",
+     "max_os": "1976454/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "credit card",
+     "tot_os": "1606917/4",
+     "avg_os": "1606917/4",
+     "min_os": "1606917/4",
+     "max_os": "1606917/4",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "mortgage",
+     "tot_os": "3346475/4",
+     "avg_os": "3346475/8",
+     "min_os": "18012893/100",
+     "max_os": "32824491/50",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "paylater",
+     "tot_os": "1774407/50",
+     "avg_os": "1774407/50",
+     "min_os": "1774407/50",
+     "max_os": "1774407/50",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "personal loan",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust35",
+     "loans.product_type": "personal loan",
+     "tot_os": "1009812/25",
+     "avg_os": "1009812/25",
+     "min_os": "1009812/25",
+     "max_os": "1009812/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust36",
+     "loans.product_type": "auto",
+     "tot_os": "5652893/50",
+     "avg_os": "5652893/50",
+     "min_os": "5652893/50",
+     "max_os": "5652893/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust37",
+     "loans.product_type": "mortgage",
+     "tot_os": "35135281/50",
+     "avg_os": "35135281/50",
+     "min_os": "35135281/50",
+     "max_os": "35135281/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "auto",
+     "tot_os": "67678433/100",
+     "avg_os": "67678433/100",
+     "min_os": "67678433/100",
+     "max_os": "67678433/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "mortgage",
+     "tot_os": "32161637/100",
+     "avg_os": "32161637/100",
+     "min_os": "32161637/100",
+     "max_os": "32161637/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "personal loan",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust39",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust40",
+     "loans.product_type": "credit card",
+     "tot_os": "7454971/100",
+     "avg_os": "7454971/100",
+     "min_os": "7454971/100",
+     "max_os": "7454971/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust41",
+     "loans.product_type": "auto",
+     "tot_os": "12532284/25",
+     "avg_os": "12532284/25",
+     "min_os": "12532284/25",
+     "max_os": "12532284/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "mortgage",
+     "tot_os": "18497118/25",
+     "avg_os": "18497118/25",
+     "min_os": "18497118/25",
+     "max_os": "18497118/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "personal loan",
+     "tot_os": "26994649/100",
+     "avg_os": "26994649/100",
+     "min_os": "26994649/100",
+     "max_os": "26994649/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust43",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust44",
+     "loans.product_type": "credit card",
+     "tot_os": "14869059/20",
+     "avg_os": "14869059/20",
+     "min_os": "14869059/20",
+     "max_os": "14869059/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "auto",
+     "tot_os": "77957917/100",
+     "avg_os": "77957917/200",
+     "min_os": "26500753/100",
+     "max_os": "12864291/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "mortgage",
+     "tot_os": "55968391/100",
+     "avg_os": "55968391/100",
+     "min_os": "55968391/100",
+     "max_os": "55968391/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust46",
+     "loans.product_type": "credit card",
+     "tot_os": "15151207/25",
+     "avg_os": "15151207/25",
+     "min_os": "15151207/25",
+     "max_os": "15151207/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust47",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust48",
+     "loans.product_type": "mortgage",
+     "tot_os": "30091753/100",
+     "avg_os": "30091753/100",
+     "min_os": "30091753/100",
+     "max_os": "30091753/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust49",
+     "loans.product_type": "paylater",
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust50",
+     "loans.product_type": "personal loan",
+     "tot_os": "107829507/100",
+     "avg_os": "107829507/200",
+     "min_os": "36636769/100",
+     "max_os": "35596369/50",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust51",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust52",
+     "loans.product_type": "paylater",
+     "tot_os": "3985801/10",
+     "avg_os": "3985801/10",
+     "min_os": "3985801/10",
+     "max_os": "3985801/10",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "auto",
+     "tot_os": "11617259/25",
+     "avg_os": "11617259/25",
+     "min_os": "11617259/25",
+     "max_os": "11617259/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "credit card",
+     "tot_os": "7733547/20",
+     "avg_os": "7733547/20",
+     "min_os": "7733547/20",
+     "max_os": "7733547/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "mortgage",
+     "tot_os": "3960788/5",
+     "avg_os": "3960788/5",
+     "min_os": "3960788/5",
+     "max_os": "3960788/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "paylater",
+     "tot_os": "3826577/25",
+     "avg_os": "3826577/25",
+     "min_os": "3826577/25",
+     "max_os": "3826577/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "personal loan",
+     "tot_os": "54306131/100",
+     "avg_os": "54306131/200",
+     "min_os": "3110207/100",
+     "max_os": "12798981/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust54",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust55",
+     "loans.product_type": "mortgage",
+     "tot_os": "50931187/100",
+     "avg_os": "50931187/200",
+     "min_os": "9908423/100",
+     "max_os": "10255691/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "auto",
+     "tot_os": "41795771/50",
+     "avg_os": "41795771/100",
+     "min_os": "7338131/50",
+     "max_os": "3445764/5",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "mortgage",
+     "tot_os": "11785963/20",
+     "avg_os": "11785963/20",
+     "min_os": "11785963/20",
+     "max_os": "11785963/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "paylater",
+     "tot_os": "63792689/100",
+     "avg_os": "63792689/100",
+     "min_os": "63792689/100",
+     "max_os": "63792689/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "personal loan",
+     "tot_os": "10547274/25",
+     "avg_os": "10547274/25",
+     "min_os": "10547274/25",
+     "max_os": "10547274/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust57",
+     "loans.product_type": "personal loan",
+     "tot_os": "121203103/100",
+     "avg_os": "121203103/200",
+     "min_os": "13086318/25",
+     "max_os": "68857831/100",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "credit card",
+     "tot_os": "6719213/50",
+     "avg_os": "6719213/50",
+     "min_os": "6719213/50",
+     "max_os": "6719213/50",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "mortgage",
+     "tot_os": "35864799/100",
+     "avg_os": "35864799/100",
+     "min_os": "35864799/100",
+     "max_os": "35864799/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust59",
+     "loans.product_type": null,
+     "tot_os": null,
+     "avg_os": null,
+     "min_os": null,
+     "max_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "auto",
+     "tot_os": "428349/1",
+     "avg_os": "428349/2",
+     "min_os": "694249/25",
+     "max_os": "10014476/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "credit card",
+     "tot_os": "32064541/50",
+     "avg_os": "32064541/100",
+     "min_os": "20691049/100",
+     "max_os": "43438033/100",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "mortgage",
+     "tot_os": "34273741/100",
+     "avg_os": "34273741/100",
+     "min_os": "34273741/100",
+     "max_os": "34273741/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "personal loan",
+     "tot_os": "29845597/50",
+     "avg_os": "29845597/50",
+     "min_os": "29845597/50",
+     "max_os": "29845597/50",
+     "n_loans": "1/1"
+    }
+   ],
+   "note": "ghost rows = LEFT JOIN: a customer without loans yields (name, NULL) with NULL sums and COUNT 0",
+   "known_divergence": ""
+  },
+  {
+   "name": "explode/parent-measure-counted-once",
+   "dsl": {
+    "groupBy": [
+     "name",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "salary"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "name",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "loans.product_type": null,
+     "salary": "2612553/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust02",
+     "loans.product_type": null,
+     "salary": null,
+     "tot_os": null
+    },
+    {
+     "name": "cust03",
+     "loans.product_type": "auto",
+     "salary": "5622821/100",
+     "tot_os": "0/1"
+    },
+    {
+     "name": "cust04",
+     "loans.product_type": "paylater",
+     "salary": "393161/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust05",
+     "loans.product_type": "credit card",
+     "salary": "3463151/50",
+     "tot_os": "-25/1"
+    },
+    {
+     "name": "cust06",
+     "loans.product_type": null,
+     "salary": "0/1",
+     "tot_os": null
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "auto",
+     "salary": null,
+     "tot_os": "31728427/100"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "mortgage",
+     "salary": null,
+     "tot_os": "7860277/25"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "paylater",
+     "salary": null,
+     "tot_os": "67566181/100"
+    },
+    {
+     "name": "cust08",
+     "loans.product_type": null,
+     "salary": "7897889/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust09",
+     "loans.product_type": "credit card",
+     "salary": "449897/25",
+     "tot_os": "69461837/100"
+    },
+    {
+     "name": "cust10",
+     "loans.product_type": "mortgage",
+     "salary": "1889987/50",
+     "tot_os": "57311103/100"
+    },
+    {
+     "name": "cust11",
+     "loans.product_type": null,
+     "salary": "5447821/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust12",
+     "loans.product_type": null,
+     "salary": "2130731/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust13",
+     "loans.product_type": "auto",
+     "salary": "1733876/25",
+     "tot_os": "19857169/100"
+    },
+    {
+     "name": "cust14",
+     "loans.product_type": null,
+     "salary": "59309/4",
+     "tot_os": null
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "auto",
+     "salary": null,
+     "tot_os": "54994673/100"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "credit card",
+     "salary": null,
+     "tot_os": "17324018/25"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "mortgage",
+     "salary": null,
+     "tot_os": "47473353/50"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "paylater",
+     "salary": null,
+     "tot_os": "10680366/25"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "personal loan",
+     "salary": null,
+     "tot_os": "69600569/100"
+    },
+    {
+     "name": "cust16",
+     "loans.product_type": "personal loan",
+     "salary": "7059529/100",
+     "tot_os": "70665871/100"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "credit card",
+     "salary": "2297977/50",
+     "tot_os": "10615747/50"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "mortgage",
+     "salary": "2297977/50",
+     "tot_os": "11538489/50"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "personal loan",
+     "salary": "2297977/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust18",
+     "loans.product_type": null,
+     "salary": "1215558/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "credit card",
+     "salary": "1543349/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "paylater",
+     "salary": "1543349/100",
+     "tot_os": "7473019/20"
+    },
+    {
+     "name": "cust20",
+     "loans.product_type": null,
+     "salary": "3890641/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "auto",
+     "salary": "506299/50",
+     "tot_os": "72303149/50"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "credit card",
+     "salary": "506299/50",
+     "tot_os": "61597473/100"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "mortgage",
+     "salary": "506299/50",
+     "tot_os": "10413631/50"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "paylater",
+     "salary": "506299/50",
+     "tot_os": "61706877/100"
+    },
+    {
+     "name": "cust22",
+     "loans.product_type": null,
+     "salary": "4458129/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "credit card",
+     "salary": "2108967/100",
+     "tot_os": "393313/20"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "mortgage",
+     "salary": "2108967/100",
+     "tot_os": "74813011/100"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "paylater",
+     "salary": "2108967/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "auto",
+     "salary": "5094767/100",
+     "tot_os": "41876607/50"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "mortgage",
+     "salary": "5094767/100",
+     "tot_os": "13067291/20"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "paylater",
+     "salary": "5094767/100",
+     "tot_os": "70308487/100"
+    },
+    {
+     "name": "cust25",
+     "loans.product_type": null,
+     "salary": "52779/1",
+     "tot_os": null
+    },
+    {
+     "name": "cust26",
+     "loans.product_type": "auto",
+     "salary": "8180311/100",
+     "tot_os": "28676069/100"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "mortgage",
+     "salary": "3695391/50",
+     "tot_os": "36784737/50"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "personal loan",
+     "salary": "3695391/50",
+     "tot_os": "15269607/50"
+    },
+    {
+     "name": "cust28",
+     "loans.product_type": null,
+     "salary": "1554487/20",
+     "tot_os": null
+    },
+    {
+     "name": "cust29",
+     "loans.product_type": "personal loan",
+     "salary": "4073361/50",
+     "tot_os": "17743678/25"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "auto",
+     "salary": "1924589/50",
+     "tot_os": "43893129/50"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "credit card",
+     "salary": "1924589/50",
+     "tot_os": "30472533/100"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "mortgage",
+     "salary": "1924589/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "personal loan",
+     "salary": "1924589/50",
+     "tot_os": "77593027/100"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "auto",
+     "salary": "1200214/25",
+     "tot_os": "8775187/100"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "credit card",
+     "salary": "1200214/25",
+     "tot_os": "79196049/100"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "paylater",
+     "salary": "1200214/25",
+     "tot_os": "2496173/20"
+    },
+    {
+     "name": "cust32",
+     "loans.product_type": "mortgage",
+     "salary": "401277/5",
+     "tot_os": "13761897/20"
+    },
+    {
+     "name": "cust33",
+     "loans.product_type": "mortgage",
+     "salary": "6037941/100",
+     "tot_os": "1976454/5"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "credit card",
+     "salary": "612587/25",
+     "tot_os": "1606917/4"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "mortgage",
+     "salary": "612587/25",
+     "tot_os": "3346475/4"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "paylater",
+     "salary": "612587/25",
+     "tot_os": "1774407/50"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "personal loan",
+     "salary": "612587/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust35",
+     "loans.product_type": "personal loan",
+     "salary": "8551731/100",
+     "tot_os": "1009812/25"
+    },
+    {
+     "name": "cust36",
+     "loans.product_type": "auto",
+     "salary": "4295789/100",
+     "tot_os": "5652893/50"
+    },
+    {
+     "name": "cust37",
+     "loans.product_type": "mortgage",
+     "salary": "1806453/25",
+     "tot_os": "35135281/50"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "auto",
+     "salary": "1164933/25",
+     "tot_os": "67678433/100"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "mortgage",
+     "salary": "1164933/25",
+     "tot_os": "32161637/100"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "personal loan",
+     "salary": "1164933/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust39",
+     "loans.product_type": null,
+     "salary": "1228681/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust40",
+     "loans.product_type": "credit card",
+     "salary": "6005043/100",
+     "tot_os": "7454971/100"
+    },
+    {
+     "name": "cust41",
+     "loans.product_type": "auto",
+     "salary": "1137517/20",
+     "tot_os": "12532284/25"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "mortgage",
+     "salary": null,
+     "tot_os": "18497118/25"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "personal loan",
+     "salary": null,
+     "tot_os": "26994649/100"
+    },
+    {
+     "name": "cust43",
+     "loans.product_type": null,
+     "salary": "3235769/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust44",
+     "loans.product_type": "credit card",
+     "salary": "597827/50",
+     "tot_os": "14869059/20"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "auto",
+     "salary": "3029071/50",
+     "tot_os": "77957917/100"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "mortgage",
+     "salary": "3029071/50",
+     "tot_os": "55968391/100"
+    },
+    {
+     "name": "cust46",
+     "loans.product_type": "credit card",
+     "salary": "2268323/50",
+     "tot_os": "15151207/25"
+    },
+    {
+     "name": "cust47",
+     "loans.product_type": null,
+     "salary": "3821623/100",
+     "tot_os": null
+    },
+    {
+     "name": "cust48",
+     "loans.product_type": "mortgage",
+     "salary": "3620373/100",
+     "tot_os": "30091753/100"
+    },
+    {
+     "name": "cust49",
+     "loans.product_type": "paylater",
+     "salary": "2343063/50",
+     "tot_os": null
+    },
+    {
+     "name": "cust50",
+     "loans.product_type": "personal loan",
+     "salary": "731897/20",
+     "tot_os": "107829507/100"
+    },
+    {
+     "name": "cust51",
+     "loans.product_type": null,
+     "salary": "66076/5",
+     "tot_os": null
+    },
+    {
+     "name": "cust52",
+     "loans.product_type": "paylater",
+     "salary": null,
+     "tot_os": "3985801/10"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "auto",
+     "salary": "622443/25",
+     "tot_os": "11617259/25"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "credit card",
+     "salary": "622443/25",
+     "tot_os": "7733547/20"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "mortgage",
+     "salary": "622443/25",
+     "tot_os": "3960788/5"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "paylater",
+     "salary": "622443/25",
+     "tot_os": "3826577/25"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "personal loan",
+     "salary": "622443/25",
+     "tot_os": "54306131/100"
+    },
+    {
+     "name": "cust54",
+     "loans.product_type": null,
+     "salary": "423248/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust55",
+     "loans.product_type": "mortgage",
+     "salary": "4818531/100",
+     "tot_os": "50931187/100"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "auto",
+     "salary": "152063/4",
+     "tot_os": "41795771/50"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "mortgage",
+     "salary": "152063/4",
+     "tot_os": "11785963/20"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "paylater",
+     "salary": "152063/4",
+     "tot_os": "63792689/100"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "personal loan",
+     "salary": "152063/4",
+     "tot_os": "10547274/25"
+    },
+    {
+     "name": "cust57",
+     "loans.product_type": "personal loan",
+     "salary": "168883/5",
+     "tot_os": "121203103/100"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "credit card",
+     "salary": "864111/25",
+     "tot_os": "6719213/50"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "mortgage",
+     "salary": "864111/25",
+     "tot_os": "35864799/100"
+    },
+    {
+     "name": "cust59",
+     "loans.product_type": null,
+     "salary": "712938/25",
+     "tot_os": null
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "auto",
+     "salary": "2743003/100",
+     "tot_os": "428349/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "credit card",
+     "salary": "2743003/100",
+     "tot_os": "32064541/50"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "mortgage",
+     "salary": "2743003/100",
+     "tot_os": "34273741/100"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "personal loan",
+     "salary": "2743003/100",
+     "tot_os": "29845597/50"
+    }
+   ],
+   "note": "salary of the customer, once per output group, even when the group holds several loans",
+   "known_divergence": ""
+  },
+  {
+   "name": "explode/product-only-parent-measure-distinct-customers",
+   "dsl": {
+    "groupBy": [
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     },
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "salary"
+     }
+    ]
+   },
+   "group_cols": [
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "loans.product_type": null,
+     "tot_os": null,
+     "salary": "18270942/25",
+     "n_loans": "0/1"
+    },
+    {
+     "loans.product_type": "auto",
+     "tot_os": "168028809/20",
+     "salary": "65231633/100",
+     "n_loans": "25/1"
+    },
+    {
+     "loans.product_type": "credit card",
+     "tot_os": "126406557/20",
+     "salary": "24756851/50",
+     "n_loans": "18/1"
+    },
+    {
+     "loans.product_type": "mortgage",
+     "tot_os": "577509327/50",
+     "salary": "83219433/100",
+     "n_loans": "26/1"
+    },
+    {
+     "loans.product_type": "paylater",
+     "tot_os": "41465479/10",
+     "salary": "14780501/50",
+     "n_loans": "18/1"
+    },
+    {
+     "loans.product_type": "personal loan",
+     "tot_os": "735626321/100",
+     "salary": "62775471/100",
+     "n_loans": "18/1"
+    }
+   ],
+   "note": "expected: each customer's salary once per product group (distinct customers)",
+   "known_divergence": ""
+  },
+  {
+   "name": "explode/count-rows-ignores-ghost-rows",
+   "dsl": {
+    "groupBy": [
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "count_rows",
+      "alias": "n_rows"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_rows": "0/1"
+    },
+    {
+     "loans.product_type": "auto",
+     "tot_os": "168028809/20",
+     "n_rows": "25/1"
+    },
+    {
+     "loans.product_type": "credit card",
+     "tot_os": "126406557/20",
+     "n_rows": "18/1"
+    },
+    {
+     "loans.product_type": "mortgage",
+     "tot_os": "577509327/50",
+     "n_rows": "26/1"
+    },
+    {
+     "loans.product_type": "paylater",
+     "tot_os": "41465479/10",
+     "n_rows": "18/1"
+    },
+    {
+     "loans.product_type": "personal loan",
+     "tot_os": "735626321/100",
+     "n_rows": "18/1"
+    }
+   ],
+   "note": "the NULL-product group holds only ghost rows: count_rows = 0 elements, sum = NULL",
+   "known_divergence": ""
+  },
+  {
+   "name": "explode/dept-x-product-parent-measure",
+   "dsl": {
+    "groupBy": [
+     "dept",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "salary",
+      "op": "sum",
+      "alias": "salary"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "loans.product_type": null,
+     "salary": "12956173/50",
+     "tot_os": null
+    },
+    {
+     "dept": "Finance",
+     "loans.product_type": "auto",
+     "salary": "17111341/100",
+     "tot_os": "12391571/5"
+    },
+    {
+     "dept": "Finance",
+     "loans.product_type": "credit card",
+     "salary": "21701379/100",
+     "tot_os": "44631993/25"
+    },
+    {
+     "dept": "Finance",
+     "loans.product_type": "mortgage",
+     "salary": "19356787/100",
+     "tot_os": "39566061/20"
+    },
+    {
+     "dept": "Finance",
+     "loans.product_type": "paylater",
+     "salary": "12625423/100",
+     "tot_os": "19955592/25"
+    },
+    {
+     "dept": "Finance",
+     "loans.product_type": "personal loan",
+     "salary": "34968047/100",
+     "tot_os": "97243621/50"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": null,
+     "salary": "2612553/50",
+     "tot_os": null
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": "auto",
+     "salary": "11152909/100",
+     "tot_os": "161711131/100"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": "credit card",
+     "salary": "597827/50",
+     "tot_os": "14869059/20"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": "mortgage",
+     "salary": "19591813/100",
+     "tot_os": "138158129/50"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": "paylater",
+     "salary": "5094767/100",
+     "tot_os": "70308487/100"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": "personal loan",
+     "salary": null,
+     "tot_os": "26994649/100"
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": null,
+     "salary": "712641/5",
+     "tot_os": null
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": "auto",
+     "salary": "5622821/100",
+     "tot_os": "0/1"
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": "credit card",
+     "salary": "3463151/50",
+     "tot_os": "-25/1"
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": "mortgage",
+     "salary": "401277/5",
+     "tot_os": "13761897/20"
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": "paylater",
+     "salary": null,
+     "tot_os": "3985801/10"
+    },
+    {
+     "dept": "Marketing",
+     "loans.product_type": "personal loan",
+     "salary": "168883/5",
+     "tot_os": "121203103/100"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": null,
+     "salary": "2959494/25",
+     "tot_os": null
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": "auto",
+     "salary": "4852901/25",
+     "tot_os": "36640531/25"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": "credit card",
+     "salary": "9536439/100",
+     "tot_os": "71669663/50"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": "mortgage",
+     "salary": "13274359/100",
+     "tot_os": "64773199/25"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": "paylater",
+     "salary": "1543349/100",
+     "tot_os": "7382637/5"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": "personal loan",
+     "salary": "731897/20",
+     "tot_os": "44357519/25"
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": null,
+     "salary": "792776/5",
+     "tot_os": null
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": "auto",
+     "salary": "5966479/50",
+     "tot_os": "28403937/10"
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": "credit card",
+     "salary": "2538482/25",
+     "tot_os": "58955673/25"
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": "mortgage",
+     "salary": "11485467/50",
+     "tot_os": "35296981/10"
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": "paylater",
+     "salary": "10297463/100",
+     "tot_os": "15402637/20"
+    },
+    {
+     "dept": "Risk",
+     "loans.product_type": "personal loan",
+     "salary": "20770279/100",
+     "tot_os": "215511251/100"
+    }
+   ],
+   "note": "several customers of one dept: each customer's salary once per (dept, product) group",
+   "known_divergence": ""
+  },
+  {
+   "name": "localfilter/active-explode-ghost-when-all-filtered",
+   "dsl": {
+    "localFilter": {
+     "loans": {
+      "loans.status": {
+       "$eq": "active"
+      }
+     }
+    },
+    "groupBy": [
+     "name",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "name",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust02",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust03",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust04",
+     "loans.product_type": "paylater",
+     "tot_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust05",
+     "loans.product_type": "credit card",
+     "tot_os": "-25/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust06",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "auto",
+     "tot_os": "31728427/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "paylater",
+     "tot_os": "26638101/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust08",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust09",
+     "loans.product_type": "credit card",
+     "tot_os": "69461837/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust10",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust11",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust12",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust13",
+     "loans.product_type": "auto",
+     "tot_os": "19857169/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust14",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "auto",
+     "tot_os": "54994673/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "mortgage",
+     "tot_os": "47473353/50",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust16",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "personal loan",
+     "tot_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust18",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "paylater",
+     "tot_os": "7473019/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust20",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "auto",
+     "tot_os": "15861037/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust22",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "credit card",
+     "tot_os": "393313/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "mortgage",
+     "tot_os": "74813011/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "auto",
+     "tot_os": "54559261/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "mortgage",
+     "tot_os": "13067291/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust25",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust26",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust28",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust29",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "auto",
+     "tot_os": "27888949/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "auto",
+     "tot_os": "8775187/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust32",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust33",
+     "loans.product_type": "mortgage",
+     "tot_os": "1976454/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "credit card",
+     "tot_os": "1606917/4",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "personal loan",
+     "tot_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust35",
+     "loans.product_type": "personal loan",
+     "tot_os": "1009812/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust36",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust37",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust39",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust40",
+     "loans.product_type": "credit card",
+     "tot_os": "7454971/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust41",
+     "loans.product_type": "auto",
+     "tot_os": "12532284/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "personal loan",
+     "tot_os": "26994649/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust43",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust44",
+     "loans.product_type": "credit card",
+     "tot_os": "14869059/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "mortgage",
+     "tot_os": "55968391/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust46",
+     "loans.product_type": "credit card",
+     "tot_os": null,
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust47",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust48",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust49",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust50",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust51",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust52",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "personal loan",
+     "tot_os": "12798981/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust54",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust55",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "auto",
+     "tot_os": "3445764/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust57",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust59",
+     "loans.product_type": null,
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "mortgage",
+     "tot_os": "34273741/100",
+     "n_loans": "1/1"
+    }
+   ],
+   "note": "filter in the ON clause: customers whose loans are all filtered out still appear (ghost row)",
+   "known_divergence": ""
+  },
+  {
+   "name": "localfilter/two-conditions-standard",
+   "dsl": {
+    "localFilter": {
+     "loans": {
+      "loans.status": {
+       "$eq": "active"
+      },
+      "loans.outstanding": {
+       "$gt": 10000
+      }
+     }
+    },
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust05",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust06",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_os": "14591632/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust08",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_os": "69461837/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust10",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_os": "19857169/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust14",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_os": "149941379/100",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust16",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust18",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_os": "7473019/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust20",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_os": "15861037/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust22",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_os": "19194894/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust24",
+     "tot_os": "29973929/25",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust25",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust28",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust30",
+     "tot_os": "27888949/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust31",
+     "tot_os": "8775187/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust32",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust33",
+     "tot_os": "1976454/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "tot_os": "1606917/4",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust35",
+     "tot_os": "1009812/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust36",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust38",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust39",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_os": "7454971/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust41",
+     "tot_os": "12532284/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust42",
+     "tot_os": "26994649/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust43",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_os": "14869059/20",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust45",
+     "tot_os": "55968391/100",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust46",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust47",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust49",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust51",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_os": "12798981/25",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust54",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust56",
+     "tot_os": "3445764/5",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust57",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust58",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust59",
+     "tot_os": null,
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_os": "34273741/100",
+     "n_loans": "1/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "localfilter/in-list",
+   "dsl": {
+    "localFilter": {
+     "loans": {
+      "loans.status": {
+       "$in": [
+        "active",
+        "closed"
+       ]
+      }
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot_os": "249320151/50",
+     "n_loans": "22/1"
+    },
+    {
+     "dept": "IT",
+     "tot_os": "517244753/100",
+     "n_loans": "11/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot_os": "21732999/20",
+     "n_loans": "4/1"
+    },
+    {
+     "dept": "Ops",
+     "tot_os": "117601164/25",
+     "n_loans": "14/1"
+    },
+    {
+     "dept": "Risk",
+     "tot_os": "362831837/50",
+     "n_loans": "15/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "filtermode/auto-routes-array-where-to-local-filter",
+   "dsl": {
+    "where": {
+     "loans.status": {
+      "$eq": "active"
+     },
+     "dept": {
+      "$in": [
+       "IT",
+       "Risk"
+      ]
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "tot_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "IT",
+     "tot_os": "277204051/100",
+     "n_loans": "5/1"
+    },
+    {
+     "dept": "Risk",
+     "tot_os": "172642181/50",
+     "n_loans": "7/1"
+    }
+   ],
+   "note": "default (auto) mode: WHERE on loans.* becomes an element filter, dept stays a parent WHERE",
+   "known_divergence": ""
+  },
+  {
+   "name": "nested/payments-per-customer",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "avg",
+      "alias": "avg_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "min",
+      "alias": "min_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "max",
+      "alias": "max_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_pay": "2469/20",
+     "avg_pay": "2469/20",
+     "min_pay": "2469/20",
+     "max_pay": "2469/20",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust05",
+     "tot_pay": "-1/1",
+     "avg_pay": "-1/2",
+     "min_pay": "-1/1",
+     "max_pay": "0/1",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust06",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_pay": "1139279/25",
+     "avg_pay": "1139279/225",
+     "min_pay": "87677/100",
+     "max_pay": "849057/100",
+     "n_pay": "9/1"
+    },
+    {
+     "name": "cust08",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_pay": "1244257/100",
+     "avg_pay": "1244257/500",
+     "min_pay": "36067/100",
+     "max_pay": "277697/50",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust10",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_pay": "866017/100",
+     "avg_pay": "866017/300",
+     "min_pay": "36397/100",
+     "max_pay": "255803/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust14",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_pay": "5185821/100",
+     "avg_pay": "1728607/400",
+     "min_pay": "12679/50",
+     "max_pay": "890471/100",
+     "n_pay": "12/1"
+    },
+    {
+     "name": "cust16",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_pay": "120503/5",
+     "avg_pay": "120503/35",
+     "min_pay": "10177/100",
+     "max_pay": "627657/100",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust18",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_pay": "371359/25",
+     "avg_pay": "371359/75",
+     "min_pay": "57667/20",
+     "max_pay": "185577/25",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust20",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_pay": "442801/50",
+     "avg_pay": "442801/150",
+     "min_pay": "11987/20",
+     "max_pay": "269941/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust22",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_pay": "886501/100",
+     "avg_pay": "886501/200",
+     "min_pay": "47927/100",
+     "max_pay": "419287/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust24",
+     "tot_pay": "776747/20",
+     "avg_pay": "776747/160",
+     "min_pay": "28351/100",
+     "max_pay": "212188/25",
+     "n_pay": "8/1"
+    },
+    {
+     "name": "cust25",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_pay": "1791521/100",
+     "avg_pay": "1791521/300",
+     "min_pay": "89103/25",
+     "max_pay": "801599/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust28",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_pay": "536677/50",
+     "avg_pay": "536677/100",
+     "min_pay": "423923/100",
+     "max_pay": "649431/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust30",
+     "tot_pay": "4315677/100",
+     "avg_pay": "4315677/800",
+     "min_pay": "152519/100",
+     "max_pay": "833107/100",
+     "n_pay": "8/1"
+    },
+    {
+     "name": "cust31",
+     "tot_pay": "5724137/100",
+     "avg_pay": "5724137/1200",
+     "min_pay": "131487/100",
+     "max_pay": "817771/100",
+     "n_pay": "12/1"
+    },
+    {
+     "name": "cust32",
+     "tot_pay": "359907/25",
+     "avg_pay": "359907/50",
+     "min_pay": "291549/50",
+     "max_pay": "85653/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust33",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "tot_pay": "3055709/50",
+     "avg_pay": "3055709/850",
+     "min_pay": "13671/100",
+     "max_pay": "794163/100",
+     "n_pay": "17/1"
+    },
+    {
+     "name": "cust35",
+     "tot_pay": "761917/50",
+     "avg_pay": "761917/150",
+     "min_pay": "54222/25",
+     "max_pay": "423053/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_pay": "314688/25",
+     "avg_pay": "314688/125",
+     "min_pay": "108349/100",
+     "max_pay": "105972/25",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust38",
+     "tot_pay": "388911/25",
+     "avg_pay": "129637/25",
+     "min_pay": "24507/50",
+     "max_pay": "771101/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust39",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_pay": "186769/100",
+     "avg_pay": "186769/200",
+     "min_pay": "6597/50",
+     "max_pay": "6943/4",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust41",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "tot_pay": "1823667/100",
+     "avg_pay": "1823667/400",
+     "min_pay": "42671/20",
+     "max_pay": "673539/100",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust43",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "tot_pay": "448361/20",
+     "avg_pay": "448361/120",
+     "min_pay": "143457/100",
+     "max_pay": "722969/100",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust46",
+     "tot_pay": "205674/25",
+     "avg_pay": "205674/25",
+     "min_pay": "205674/25",
+     "max_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_pay": "138027/10",
+     "avg_pay": "138027/20",
+     "min_pay": "171133/25",
+     "max_pay": "347869/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust49",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_pay": "678081/100",
+     "avg_pay": "678081/200",
+     "min_pay": "110141/100",
+     "max_pay": "28397/5",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust51",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_pay": "152934/5",
+     "avg_pay": "152934/25",
+     "min_pay": "228131/100",
+     "max_pay": "396061/50",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust54",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_pay": "1639027/100",
+     "avg_pay": "1639027/200",
+     "min_pay": "790867/100",
+     "max_pay": "42408/5",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust56",
+     "tot_pay": "414791/10",
+     "avg_pay": "414791/100",
+     "min_pay": "64513/100",
+     "max_pay": "145163/20",
+     "n_pay": "10/1"
+    },
+    {
+     "name": "cust57",
+     "tot_pay": "798521/100",
+     "avg_pay": "798521/100",
+     "min_pay": "798521/100",
+     "max_pay": "798521/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust58",
+     "tot_pay": "974873/100",
+     "avg_pay": "974873/200",
+     "min_pay": "68042/25",
+     "max_pay": "140541/20",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust59",
+     "tot_pay": null,
+     "avg_pay": null,
+     "min_pay": null,
+     "max_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_pay": "94091/5",
+     "avg_pay": "94091/15",
+     "min_pay": "400071/100",
+     "max_pay": "807557/100",
+     "n_pay": "3/1"
+    }
+   ],
+   "note": "two nested arrays: loans[].payments[]; empty/absent arrays at either level give NULL / 0",
+   "known_divergence": ""
+  },
+  {
+   "name": "nested/payments-weighted-avg-by-dept",
+   "dsl": {
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "avg",
+      "alias": "avg_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "tot_pay": "12993897/50",
+     "avg_pay": "618757/150",
+     "n_pay": "63/1"
+    },
+    {
+     "dept": "IT",
+     "tot_pay": "2742126/25",
+     "avg_pay": "1371063/275",
+     "n_pay": "22/1"
+    },
+    {
+     "dept": "Marketing",
+     "tot_pay": "2238049/100",
+     "avg_pay": "2238049/500",
+     "n_pay": "5/1"
+    },
+    {
+     "dept": "Ops",
+     "tot_pay": "728502/5",
+     "avg_pay": "364251/80",
+     "n_pay": "32/1"
+    },
+    {
+     "dept": "Risk",
+     "tot_pay": "12080487/100",
+     "avg_pay": "12080487/2800",
+     "n_pay": "28/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "nested/payments-of-active-loans-only",
+   "dsl": {
+    "localFilter": {
+     "loans": {
+      "loans.status": {
+       "$eq": "active"
+      }
+     }
+    },
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_pay": "2469/20",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust05",
+     "tot_pay": "-1/1",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust06",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_pay": "3164733/100",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust08",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_pay": "1244257/100",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust10",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_pay": "866017/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust14",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_pay": "826679/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust16",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust18",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_pay": "1030643/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust20",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_pay": "442801/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust22",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_pay": "886501/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust24",
+     "tot_pay": "626738/25",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust25",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust28",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust30",
+     "tot_pay": "171002/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust31",
+     "tot_pay": "502357/20",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust32",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust33",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust35",
+     "tot_pay": "761917/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust38",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust39",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_pay": "186769/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust41",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "tot_pay": "673539/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust43",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "tot_pay": "1021891/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust46",
+     "tot_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust49",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust51",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust54",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust56",
+     "tot_pay": "426263/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust57",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust58",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust59",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_pay": "807557/100",
+     "n_pay": "1/1"
+    }
+   ],
+   "note": "a filter on the outer array also restricts the inner array",
+   "known_divergence": ""
+  },
+  {
+   "name": "nested/explode-loans-aggregate-payments",
+   "dsl": {
+    "groupBy": [
+     "name",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "loans.product_type": "auto",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "loans.product_type": "paylater",
+     "tot_pay": "2469/20",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust05",
+     "loans.product_type": "credit card",
+     "tot_pay": "-1/1",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust06",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "auto",
+     "tot_pay": "1436587/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "mortgage",
+     "tot_pay": "455649/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "paylater",
+     "tot_pay": "133244/5",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust08",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "loans.product_type": "credit card",
+     "tot_pay": "1244257/100",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust10",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "loans.product_type": "auto",
+     "tot_pay": "866017/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust14",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "auto",
+     "tot_pay": "826679/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "credit card",
+     "tot_pay": "89865/4",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "paylater",
+     "tot_pay": "103012/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "personal loan",
+     "tot_pay": "87379/10",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust16",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "credit card",
+     "tot_pay": "368707/25",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "mortgage",
+     "tot_pay": "233808/25",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust18",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "credit card",
+     "tot_pay": "454793/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "paylater",
+     "tot_pay": "1030643/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust20",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "auto",
+     "tot_pay": "442801/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "paylater",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust22",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "mortgage",
+     "tot_pay": "886501/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "paylater",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "auto",
+     "tot_pay": "2404261/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "mortgage",
+     "tot_pay": "102691/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "paylater",
+     "tot_pay": "1376783/100",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust25",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "loans.product_type": "auto",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "personal loan",
+     "tot_pay": "1791521/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust28",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "loans.product_type": "personal loan",
+     "tot_pay": "536677/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "auto",
+     "tot_pay": "757507/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "credit card",
+     "tot_pay": "1815037/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "mortgage",
+     "tot_pay": "492813/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "auto",
+     "tot_pay": "502357/20",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "credit card",
+     "tot_pay": "238003/20",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "paylater",
+     "tot_pay": "2022337/100",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust32",
+     "loans.product_type": "mortgage",
+     "tot_pay": "359907/25",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust33",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "mortgage",
+     "tot_pay": "3151529/100",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "paylater",
+     "tot_pay": "2959889/100",
+     "n_pay": "10/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust35",
+     "loans.product_type": "personal loan",
+     "tot_pay": "761917/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "loans.product_type": "auto",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "loans.product_type": "mortgage",
+     "tot_pay": "314688/25",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "auto",
+     "tot_pay": "150663/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "mortgage",
+     "tot_pay": "24507/50",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust39",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "loans.product_type": "credit card",
+     "tot_pay": "186769/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust41",
+     "loans.product_type": "auto",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "mortgage",
+     "tot_pay": "287532/25",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "personal loan",
+     "tot_pay": "673539/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust43",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "auto",
+     "tot_pay": "609957/50",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "mortgage",
+     "tot_pay": "1021891/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust46",
+     "loans.product_type": "credit card",
+     "tot_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "loans.product_type": "mortgage",
+     "tot_pay": "138027/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust49",
+     "loans.product_type": "paylater",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "loans.product_type": "personal loan",
+     "tot_pay": "678081/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust51",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "loans.product_type": "paylater",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "auto",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "mortgage",
+     "tot_pay": "28079/2",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "paylater",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "personal loan",
+     "tot_pay": "165473/10",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust54",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "loans.product_type": "mortgage",
+     "tot_pay": "1639027/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "auto",
+     "tot_pay": "1717811/50",
+     "n_pay": "9/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "mortgage",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "paylater",
+     "tot_pay": "178072/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust57",
+     "loans.product_type": "personal loan",
+     "tot_pay": "798521/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "mortgage",
+     "tot_pay": "974873/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust59",
+     "loans.product_type": null,
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "auto",
+     "tot_pay": "1074263/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "credit card",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "mortgage",
+     "tot_pay": "807557/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "personal loan",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    }
+   ],
+   "note": "group by an outer array field while aggregating the inner array",
+   "known_divergence": ""
+  },
+  {
+   "name": "nested/local-filter-on-inner-array",
+   "dsl": {
+    "localFilter": {
+     "loans.payments": {
+      "loans.payments.amount": {
+       "$gt": 1000
+      }
+     }
+    },
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust05",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust06",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_pay": "874683/20",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust08",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_pay": "221707/20",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust10",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_pay": "41481/5",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust14",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_pay": "5160463/100",
+     "n_pay": "11/1"
+    },
+    {
+     "name": "cust16",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_pay": "2399883/100",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust18",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_pay": "371359/25",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust20",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_pay": "825667/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust22",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_pay": "419287/50",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust24",
+     "tot_pay": "963846/25",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust25",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_pay": "1791521/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust28",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_pay": "536677/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust30",
+     "tot_pay": "4315677/100",
+     "n_pay": "8/1"
+    },
+    {
+     "name": "cust31",
+     "tot_pay": "5724137/100",
+     "n_pay": "12/1"
+    },
+    {
+     "name": "cust32",
+     "tot_pay": "359907/25",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust33",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "tot_pay": "3017457/50",
+     "n_pay": "15/1"
+    },
+    {
+     "name": "cust35",
+     "tot_pay": "761917/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_pay": "314688/25",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust38",
+     "tot_pay": "150663/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust39",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_pay": "6943/4",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust41",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "tot_pay": "1823667/100",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust43",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "tot_pay": "448361/20",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust46",
+     "tot_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_pay": "138027/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust49",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_pay": "678081/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust51",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_pay": "152934/5",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust54",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_pay": "1639027/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust56",
+     "tot_pay": "4083397/100",
+     "n_pay": "9/1"
+    },
+    {
+     "name": "cust57",
+     "tot_pay": "798521/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust58",
+     "tot_pay": "974873/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust59",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_pay": "94091/5",
+     "n_pay": "3/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/worst-min-sum-last-6",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.dpd_hist",
+      "op": "worst_last_n",
+      "alias": "worst6",
+      "params": {
+       "n": 6
+      }
+     },
+     {
+      "field": "loans.dpd_hist",
+      "op": "min_last_n",
+      "alias": "min6",
+      "params": {
+       "n": 6
+      }
+     },
+     {
+      "field": "loans.dpd_hist",
+      "op": "sum_last_n",
+      "alias": "sum6",
+      "params": {
+       "n": 6
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust02",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust03",
+     "worst6": "0/1",
+     "min6": "0/1",
+     "sum6": "0/1"
+    },
+    {
+     "name": "cust04",
+     "worst6": "7/1",
+     "min6": "7/1",
+     "sum6": "7/1"
+    },
+    {
+     "name": "cust05",
+     "worst6": "0/1",
+     "min6": "0/1",
+     "sum6": "0/1"
+    },
+    {
+     "name": "cust06",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust07",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1798/1"
+    },
+    {
+     "name": "cust08",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust09",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust10",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust11",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust12",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust13",
+     "worst6": "31/1",
+     "min6": "0/1",
+     "sum6": "43/1"
+    },
+    {
+     "name": "cust14",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust15",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1576/1"
+    },
+    {
+     "name": "cust16",
+     "worst6": "190/1",
+     "min6": "12/1",
+     "sum6": "513/1"
+    },
+    {
+     "name": "cust17",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "961/1"
+    },
+    {
+     "name": "cust18",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust19",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "845/1"
+    },
+    {
+     "name": "cust20",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust21",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1478/1"
+    },
+    {
+     "name": "cust22",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust23",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "281/1"
+    },
+    {
+     "name": "cust24",
+     "worst6": "130/1",
+     "min6": "0/1",
+     "sum6": "395/1"
+    },
+    {
+     "name": "cust25",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust26",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "325/1"
+    },
+    {
+     "name": "cust27",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "629/1"
+    },
+    {
+     "name": "cust28",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust29",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "190/1"
+    },
+    {
+     "name": "cust30",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1137/1"
+    },
+    {
+     "name": "cust31",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "822/1"
+    },
+    {
+     "name": "cust32",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust33",
+     "worst6": "190/1",
+     "min6": "31/1",
+     "sum6": "406/1"
+    },
+    {
+     "name": "cust34",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "987/1"
+    },
+    {
+     "name": "cust35",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust36",
+     "worst6": "31/1",
+     "min6": "0/1",
+     "sum6": "72/1"
+    },
+    {
+     "name": "cust37",
+     "worst6": "190/1",
+     "min6": "5/1",
+     "sum6": "207/1"
+    },
+    {
+     "name": "cust38",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "439/1"
+    },
+    {
+     "name": "cust39",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust40",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust41",
+     "worst6": "130/1",
+     "min6": "0/1",
+     "sum6": "175/1"
+    },
+    {
+     "name": "cust42",
+     "worst6": "130/1",
+     "min6": "0/1",
+     "sum6": "292/1"
+    },
+    {
+     "name": "cust43",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust44",
+     "worst6": "45/1",
+     "min6": "0/1",
+     "sum6": "45/1"
+    },
+    {
+     "name": "cust45",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "475/1"
+    },
+    {
+     "name": "cust46",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "433/1"
+    },
+    {
+     "name": "cust47",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust48",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust49",
+     "worst6": "130/1",
+     "min6": "0/1",
+     "sum6": "142/1"
+    },
+    {
+     "name": "cust50",
+     "worst6": "95/1",
+     "min6": "0/1",
+     "sum6": "140/1"
+    },
+    {
+     "name": "cust51",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust52",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "252/1"
+    },
+    {
+     "name": "cust53",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1630/1"
+    },
+    {
+     "name": "cust54",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust55",
+     "worst6": "45/1",
+     "min6": "5/1",
+     "sum6": "62/1"
+    },
+    {
+     "name": "cust56",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1315/1"
+    },
+    {
+     "name": "cust57",
+     "worst6": "95/1",
+     "min6": "0/1",
+     "sum6": "278/1"
+    },
+    {
+     "name": "cust58",
+     "worst6": "130/1",
+     "min6": "0/1",
+     "sum6": "211/1"
+    },
+    {
+     "name": "cust59",
+     "worst6": null,
+     "min6": null,
+     "sum6": null
+    },
+    {
+     "name": "cust60",
+     "worst6": "190/1",
+     "min6": "0/1",
+     "sum6": "1754/1"
+    }
+   ],
+   "note": "window = last N positions of each loan's history; NULL history values are ignored; customers without history get NULL",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/worst-last-3",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.dpd_hist",
+      "op": "worst_last_n",
+      "alias": "worst3",
+      "params": {
+       "n": 3
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "worst3": null
+    },
+    {
+     "name": "cust02",
+     "worst3": null
+    },
+    {
+     "name": "cust03",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust04",
+     "worst3": "7/1"
+    },
+    {
+     "name": "cust05",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust06",
+     "worst3": null
+    },
+    {
+     "name": "cust07",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust08",
+     "worst3": null
+    },
+    {
+     "name": "cust09",
+     "worst3": null
+    },
+    {
+     "name": "cust10",
+     "worst3": null
+    },
+    {
+     "name": "cust11",
+     "worst3": null
+    },
+    {
+     "name": "cust12",
+     "worst3": null
+    },
+    {
+     "name": "cust13",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust14",
+     "worst3": null
+    },
+    {
+     "name": "cust15",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust16",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust17",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust18",
+     "worst3": null
+    },
+    {
+     "name": "cust19",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust20",
+     "worst3": null
+    },
+    {
+     "name": "cust21",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust22",
+     "worst3": null
+    },
+    {
+     "name": "cust23",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust24",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust25",
+     "worst3": null
+    },
+    {
+     "name": "cust26",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust27",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust28",
+     "worst3": null
+    },
+    {
+     "name": "cust29",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust30",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust31",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust32",
+     "worst3": null
+    },
+    {
+     "name": "cust33",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust34",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust35",
+     "worst3": null
+    },
+    {
+     "name": "cust36",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust37",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust38",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust39",
+     "worst3": null
+    },
+    {
+     "name": "cust40",
+     "worst3": null
+    },
+    {
+     "name": "cust41",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust42",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust43",
+     "worst3": null
+    },
+    {
+     "name": "cust44",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust45",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust46",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust47",
+     "worst3": null
+    },
+    {
+     "name": "cust48",
+     "worst3": null
+    },
+    {
+     "name": "cust49",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust50",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust51",
+     "worst3": null
+    },
+    {
+     "name": "cust52",
+     "worst3": "12/1"
+    },
+    {
+     "name": "cust53",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust54",
+     "worst3": null
+    },
+    {
+     "name": "cust55",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust56",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust57",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust58",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust59",
+     "worst3": null
+    },
+    {
+     "name": "cust60",
+     "worst3": "130/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/n-larger-than-history",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.dpd_hist",
+      "op": "worst_last_n",
+      "alias": "worst_all",
+      "params": {
+       "n": 24
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "worst_all": null
+    },
+    {
+     "name": "cust02",
+     "worst_all": null
+    },
+    {
+     "name": "cust03",
+     "worst_all": "0/1"
+    },
+    {
+     "name": "cust04",
+     "worst_all": "7/1"
+    },
+    {
+     "name": "cust05",
+     "worst_all": "0/1"
+    },
+    {
+     "name": "cust06",
+     "worst_all": null
+    },
+    {
+     "name": "cust07",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust08",
+     "worst_all": null
+    },
+    {
+     "name": "cust09",
+     "worst_all": null
+    },
+    {
+     "name": "cust10",
+     "worst_all": null
+    },
+    {
+     "name": "cust11",
+     "worst_all": null
+    },
+    {
+     "name": "cust12",
+     "worst_all": null
+    },
+    {
+     "name": "cust13",
+     "worst_all": "31/1"
+    },
+    {
+     "name": "cust14",
+     "worst_all": null
+    },
+    {
+     "name": "cust15",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust16",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust17",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust18",
+     "worst_all": null
+    },
+    {
+     "name": "cust19",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust20",
+     "worst_all": null
+    },
+    {
+     "name": "cust21",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust22",
+     "worst_all": null
+    },
+    {
+     "name": "cust23",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust24",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust25",
+     "worst_all": null
+    },
+    {
+     "name": "cust26",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust27",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust28",
+     "worst_all": null
+    },
+    {
+     "name": "cust29",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust30",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust31",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust32",
+     "worst_all": null
+    },
+    {
+     "name": "cust33",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust34",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust35",
+     "worst_all": null
+    },
+    {
+     "name": "cust36",
+     "worst_all": "31/1"
+    },
+    {
+     "name": "cust37",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust38",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust39",
+     "worst_all": null
+    },
+    {
+     "name": "cust40",
+     "worst_all": null
+    },
+    {
+     "name": "cust41",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust42",
+     "worst_all": "130/1"
+    },
+    {
+     "name": "cust43",
+     "worst_all": null
+    },
+    {
+     "name": "cust44",
+     "worst_all": "45/1"
+    },
+    {
+     "name": "cust45",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust46",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust47",
+     "worst_all": null
+    },
+    {
+     "name": "cust48",
+     "worst_all": null
+    },
+    {
+     "name": "cust49",
+     "worst_all": "130/1"
+    },
+    {
+     "name": "cust50",
+     "worst_all": "95/1"
+    },
+    {
+     "name": "cust51",
+     "worst_all": null
+    },
+    {
+     "name": "cust52",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust53",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust54",
+     "worst_all": null
+    },
+    {
+     "name": "cust55",
+     "worst_all": "45/1"
+    },
+    {
+     "name": "cust56",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust57",
+     "worst_all": "190/1"
+    },
+    {
+     "name": "cust58",
+     "worst_all": "130/1"
+    },
+    {
+     "name": "cust59",
+     "worst_all": null
+    },
+    {
+     "name": "cust60",
+     "worst_all": "190/1"
+    }
+   ],
+   "note": "N larger than the history uses the whole history",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/ever-has-and-count-last-n",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.dpd_hist",
+      "op": "ever_has_last_n",
+      "alias": "ever_bad",
+      "params": {
+       "n": 3,
+       "value": 31,
+       "comparator": "$gte"
+      }
+     },
+     {
+      "field": "loans.dpd_hist",
+      "op": "count_last_n",
+      "alias": "n_bad",
+      "params": {
+       "n": 3,
+       "value": 31,
+       "comparator": "$gte"
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust02",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust03",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust04",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust05",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust06",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust07",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    },
+    {
+     "name": "cust08",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust09",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust10",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust11",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust12",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust13",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust14",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust15",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    },
+    {
+     "name": "cust16",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust17",
+     "ever_bad": "1/1",
+     "n_bad": "3/1"
+    },
+    {
+     "name": "cust18",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust19",
+     "ever_bad": "1/1",
+     "n_bad": "2/1"
+    },
+    {
+     "name": "cust20",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust21",
+     "ever_bad": "1/1",
+     "n_bad": "4/1"
+    },
+    {
+     "name": "cust22",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust23",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust24",
+     "ever_bad": "1/1",
+     "n_bad": "3/1"
+    },
+    {
+     "name": "cust25",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust26",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust27",
+     "ever_bad": "1/1",
+     "n_bad": "2/1"
+    },
+    {
+     "name": "cust28",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust29",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust30",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    },
+    {
+     "name": "cust31",
+     "ever_bad": "1/1",
+     "n_bad": "3/1"
+    },
+    {
+     "name": "cust32",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust33",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust34",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    },
+    {
+     "name": "cust35",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust36",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust37",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust38",
+     "ever_bad": "1/1",
+     "n_bad": "2/1"
+    },
+    {
+     "name": "cust39",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust40",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust41",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust42",
+     "ever_bad": "1/1",
+     "n_bad": "2/1"
+    },
+    {
+     "name": "cust43",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust44",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust45",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust46",
+     "ever_bad": "1/1",
+     "n_bad": "2/1"
+    },
+    {
+     "name": "cust47",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust48",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust49",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust50",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust51",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust52",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust53",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    },
+    {
+     "name": "cust54",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust55",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust56",
+     "ever_bad": "1/1",
+     "n_bad": "4/1"
+    },
+    {
+     "name": "cust57",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust58",
+     "ever_bad": "1/1",
+     "n_bad": "1/1"
+    },
+    {
+     "name": "cust59",
+     "ever_bad": "0/1",
+     "n_bad": "0/1"
+    },
+    {
+     "name": "cust60",
+     "ever_bad": "1/1",
+     "n_bad": "5/1"
+    }
+   ],
+   "note": "ever_has = 1 if any loan has a matching value in its last N; count_last_n = number of such loans",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/count-date-last-n-6-months",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.open_date",
+      "op": "count_date_last_n",
+      "alias": "n_new",
+      "params": {
+       "n": 6,
+       "unit": "month",
+       "ref_date": "2026-04-30"
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust02",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust03",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust04",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust05",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust06",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust07",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust08",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust09",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust10",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust11",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust12",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust13",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust14",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust15",
+     "n_new": "2/1"
+    },
+    {
+     "name": "cust16",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust17",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust18",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust19",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust20",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust21",
+     "n_new": "2/1"
+    },
+    {
+     "name": "cust22",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust23",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust24",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust25",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust26",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust27",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust28",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust29",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust30",
+     "n_new": "2/1"
+    },
+    {
+     "name": "cust31",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust32",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust33",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust34",
+     "n_new": "3/1"
+    },
+    {
+     "name": "cust35",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust36",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust37",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust38",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust39",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust40",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust41",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust42",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust43",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust44",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust45",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust46",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust47",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust48",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust49",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust50",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust51",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust52",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust53",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust54",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust55",
+     "n_new": "2/1"
+    },
+    {
+     "name": "cust56",
+     "n_new": "1/1"
+    },
+    {
+     "name": "cust57",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust58",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust59",
+     "n_new": "0/1"
+    },
+    {
+     "name": "cust60",
+     "n_new": "1/1"
+    }
+   ],
+   "note": "loans opened within 6 months before 2026-04-30 (inclusive)",
+   "known_divergence": ""
+  },
+  {
+   "name": "window/date-field-on-max-and-sum",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "max",
+      "alias": "max_recent",
+      "params": {
+       "date_field": "open_date",
+       "n": 12,
+       "unit": "month",
+       "ref_date": "2026-04-30"
+      }
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "sum",
+      "alias": "sum_recent",
+      "params": {
+       "date_field": "open_date",
+       "n": 12,
+       "unit": "month",
+       "ref_date": "2026-04-30"
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust02",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust03",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust04",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust05",
+     "max_recent": "-25/1",
+     "sum_recent": "-25/1"
+    },
+    {
+     "name": "cust06",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust07",
+     "max_recent": "31728427/100",
+     "sum_recent": "31728427/100"
+    },
+    {
+     "name": "cust08",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust09",
+     "max_recent": "69461837/100",
+     "sum_recent": "69461837/100"
+    },
+    {
+     "name": "cust10",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust11",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust12",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust13",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust14",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust15",
+     "max_recent": "38119627/50",
+     "sum_recent": "72767663/50"
+    },
+    {
+     "name": "cust16",
+     "max_recent": "70665871/100",
+     "sum_recent": "70665871/100"
+    },
+    {
+     "name": "cust17",
+     "max_recent": "11538489/50",
+     "sum_recent": "11077118/25"
+    },
+    {
+     "name": "cust18",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust19",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust20",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust21",
+     "max_recent": "15861037/25",
+     "sum_recent": "135812547/100"
+    },
+    {
+     "name": "cust22",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust23",
+     "max_recent": "74813011/100",
+     "sum_recent": "74813011/100"
+    },
+    {
+     "name": "cust24",
+     "max_recent": "1553274/5",
+     "sum_recent": "1553274/5"
+    },
+    {
+     "name": "cust25",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust26",
+     "max_recent": "28676069/100",
+     "sum_recent": "28676069/100"
+    },
+    {
+     "name": "cust27",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust28",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust29",
+     "max_recent": "17743678/25",
+     "sum_recent": "17743678/25"
+    },
+    {
+     "name": "cust30",
+     "max_recent": "27888949/100",
+     "sum_recent": "35970797/100"
+    },
+    {
+     "name": "cust31",
+     "max_recent": "79196049/100",
+     "sum_recent": "79196049/100"
+    },
+    {
+     "name": "cust32",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust33",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust34",
+     "max_recent": "32824491/50",
+     "sum_recent": "17299449/25"
+    },
+    {
+     "name": "cust35",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust36",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust37",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust38",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust39",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust40",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust41",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust42",
+     "max_recent": "18497118/25",
+     "sum_recent": "18497118/25"
+    },
+    {
+     "name": "cust43",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust44",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust45",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust46",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust47",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust48",
+     "max_recent": "30091753/100",
+     "sum_recent": "30091753/100"
+    },
+    {
+     "name": "cust49",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust50",
+     "max_recent": "35596369/50",
+     "sum_recent": "107829507/100"
+    },
+    {
+     "name": "cust51",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust52",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust53",
+     "max_recent": "11617259/25",
+     "sum_recent": "11617259/25"
+    },
+    {
+     "name": "cust54",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust55",
+     "max_recent": "10255691/25",
+     "sum_recent": "50931187/100"
+    },
+    {
+     "name": "cust56",
+     "max_recent": "10547274/25",
+     "sum_recent": "10547274/25"
+    },
+    {
+     "name": "cust57",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust58",
+     "max_recent": "35864799/100",
+     "sum_recent": "35864799/100"
+    },
+    {
+     "name": "cust59",
+     "max_recent": null,
+     "sum_recent": null
+    },
+    {
+     "name": "cust60",
+     "max_recent": "20691049/100",
+     "sum_recent": "4693609/20"
+    }
+   ],
+   "note": "date_field restricts which array elements enter the aggregate (12 months before 2026-04-30)",
+   "known_divergence": ""
+  },
+  {
+   "name": "count/count-vs-count-rows",
+   "dsl": {
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.outstanding",
+      "op": "count_rows",
+      "alias": "n_rows"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "count",
+      "alias": "n_os"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust02",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust03",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust04",
+     "n_rows": "1/1",
+     "n_os": "0/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust05",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust06",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust07",
+     "n_rows": "6/1",
+     "n_os": "5/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust08",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust09",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust10",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust11",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust12",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust13",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust14",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust15",
+     "n_rows": "6/1",
+     "n_os": "6/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust16",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust17",
+     "n_rows": "3/1",
+     "n_os": "2/1",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust18",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust19",
+     "n_rows": "2/1",
+     "n_os": "1/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust20",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust21",
+     "n_rows": "6/1",
+     "n_os": "6/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust22",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust23",
+     "n_rows": "3/1",
+     "n_os": "2/1",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust24",
+     "n_rows": "6/1",
+     "n_os": "5/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust25",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust26",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust27",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust28",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust29",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust30",
+     "n_rows": "6/1",
+     "n_os": "5/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust31",
+     "n_rows": "3/1",
+     "n_os": "3/1",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust32",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust33",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust34",
+     "n_rows": "6/1",
+     "n_os": "4/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust35",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust36",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust37",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust38",
+     "n_rows": "3/1",
+     "n_os": "2/1",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust39",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust40",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust41",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust42",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust43",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust44",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust45",
+     "n_rows": "3/1",
+     "n_os": "3/1",
+     "n_loans": "3/1"
+    },
+    {
+     "name": "cust46",
+     "n_rows": "2/1",
+     "n_os": "1/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust47",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust48",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust49",
+     "n_rows": "1/1",
+     "n_os": "0/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust50",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust51",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust52",
+     "n_rows": "1/1",
+     "n_os": "1/1",
+     "n_loans": "1/1"
+    },
+    {
+     "name": "cust53",
+     "n_rows": "6/1",
+     "n_os": "6/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust54",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust55",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust56",
+     "n_rows": "6/1",
+     "n_os": "5/1",
+     "n_loans": "6/1"
+    },
+    {
+     "name": "cust57",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust58",
+     "n_rows": "2/1",
+     "n_os": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "name": "cust59",
+     "n_rows": "0/1",
+     "n_os": "0/1",
+     "n_loans": "0/1"
+    },
+    {
+     "name": "cust60",
+     "n_rows": "6/1",
+     "n_os": "6/1",
+     "n_loans": "6/1"
+    }
+   ],
+   "note": "count_rows = number of array elements even when the field is NULL (COUNT of the element key); count = COUNT(col), ignoring NULL. A customer without loans has 0 elements (SQL COUNT(*) over the LEFT JOIN would report 1 for the ghost row, which is not a loan)",
+   "known_divergence": ""
+  },
+  {
+   "name": "combo/explode-with-window-op",
+   "dsl": {
+    "groupBy": [
+     "name",
+     "loans.product_type"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.dpd_hist",
+      "op": "worst_last_n",
+      "alias": "worst3",
+      "params": {
+       "n": 3
+      }
+     }
+    ]
+   },
+   "group_cols": [
+    "name",
+    "loans.product_type"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust02",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust03",
+     "loans.product_type": "auto",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust04",
+     "loans.product_type": "paylater",
+     "worst3": "7/1"
+    },
+    {
+     "name": "cust05",
+     "loans.product_type": "credit card",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust06",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "auto",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "mortgage",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust07",
+     "loans.product_type": "paylater",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust08",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust09",
+     "loans.product_type": "credit card",
+     "worst3": null
+    },
+    {
+     "name": "cust10",
+     "loans.product_type": "mortgage",
+     "worst3": null
+    },
+    {
+     "name": "cust11",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust12",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust13",
+     "loans.product_type": "auto",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust14",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "auto",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "credit card",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "mortgage",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "paylater",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust15",
+     "loans.product_type": "personal loan",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust16",
+     "loans.product_type": "personal loan",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "credit card",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "mortgage",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust17",
+     "loans.product_type": "personal loan",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust18",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "credit card",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust19",
+     "loans.product_type": "paylater",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust20",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "auto",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "credit card",
+     "worst3": "12/1"
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "mortgage",
+     "worst3": null
+    },
+    {
+     "name": "cust21",
+     "loans.product_type": "paylater",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust22",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "credit card",
+     "worst3": "5/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "mortgage",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust23",
+     "loans.product_type": "paylater",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "auto",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "mortgage",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust24",
+     "loans.product_type": "paylater",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust25",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust26",
+     "loans.product_type": "auto",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "mortgage",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust27",
+     "loans.product_type": "personal loan",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust28",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust29",
+     "loans.product_type": "personal loan",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "auto",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "credit card",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "mortgage",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust30",
+     "loans.product_type": "personal loan",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "auto",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "credit card",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust31",
+     "loans.product_type": "paylater",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust32",
+     "loans.product_type": "mortgage",
+     "worst3": null
+    },
+    {
+     "name": "cust33",
+     "loans.product_type": "mortgage",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "credit card",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "mortgage",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "paylater",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust34",
+     "loans.product_type": "personal loan",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust35",
+     "loans.product_type": "personal loan",
+     "worst3": null
+    },
+    {
+     "name": "cust36",
+     "loans.product_type": "auto",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust37",
+     "loans.product_type": "mortgage",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "auto",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "mortgage",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust38",
+     "loans.product_type": "personal loan",
+     "worst3": null
+    },
+    {
+     "name": "cust39",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust40",
+     "loans.product_type": "credit card",
+     "worst3": null
+    },
+    {
+     "name": "cust41",
+     "loans.product_type": "auto",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "mortgage",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust42",
+     "loans.product_type": "personal loan",
+     "worst3": "31/1"
+    },
+    {
+     "name": "cust43",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust44",
+     "loans.product_type": "credit card",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "auto",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust45",
+     "loans.product_type": "mortgage",
+     "worst3": "12/1"
+    },
+    {
+     "name": "cust46",
+     "loans.product_type": "credit card",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust47",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust48",
+     "loans.product_type": "mortgage",
+     "worst3": null
+    },
+    {
+     "name": "cust49",
+     "loans.product_type": "paylater",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust50",
+     "loans.product_type": "personal loan",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust51",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust52",
+     "loans.product_type": "paylater",
+     "worst3": "12/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "auto",
+     "worst3": "5/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "credit card",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "mortgage",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "paylater",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust53",
+     "loans.product_type": "personal loan",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust54",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust55",
+     "loans.product_type": "mortgage",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "auto",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "mortgage",
+     "worst3": "0/1"
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "paylater",
+     "worst3": null
+    },
+    {
+     "name": "cust56",
+     "loans.product_type": "personal loan",
+     "worst3": "190/1"
+    },
+    {
+     "name": "cust57",
+     "loans.product_type": "personal loan",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "credit card",
+     "worst3": "45/1"
+    },
+    {
+     "name": "cust58",
+     "loans.product_type": "mortgage",
+     "worst3": null
+    },
+    {
+     "name": "cust59",
+     "loans.product_type": null,
+     "worst3": null
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "auto",
+     "worst3": "130/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "credit card",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "mortgage",
+     "worst3": "95/1"
+    },
+    {
+     "name": "cust60",
+     "loans.product_type": "personal loan",
+     "worst3": null
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "filtermode/auto-routes-nested-array-where",
+   "dsl": {
+    "where": {
+     "loans.payments.amount": {
+      "$gt": 1000
+     }
+    },
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust05",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust06",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_pay": "874683/20",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust08",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_pay": "221707/20",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust10",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_pay": "41481/5",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust14",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_pay": "5160463/100",
+     "n_pay": "11/1"
+    },
+    {
+     "name": "cust16",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_pay": "2399883/100",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust18",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_pay": "371359/25",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust20",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_pay": "825667/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust22",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_pay": "419287/50",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust24",
+     "tot_pay": "963846/25",
+     "n_pay": "7/1"
+    },
+    {
+     "name": "cust25",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_pay": "1791521/100",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust28",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_pay": "536677/50",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust30",
+     "tot_pay": "4315677/100",
+     "n_pay": "8/1"
+    },
+    {
+     "name": "cust31",
+     "tot_pay": "5724137/100",
+     "n_pay": "12/1"
+    },
+    {
+     "name": "cust32",
+     "tot_pay": "359907/25",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust33",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "tot_pay": "3017457/50",
+     "n_pay": "15/1"
+    },
+    {
+     "name": "cust35",
+     "tot_pay": "761917/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_pay": "314688/25",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust38",
+     "tot_pay": "150663/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust39",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_pay": "6943/4",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust41",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "tot_pay": "1823667/100",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust43",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "tot_pay": "448361/20",
+     "n_pay": "6/1"
+    },
+    {
+     "name": "cust46",
+     "tot_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_pay": "138027/10",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust49",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_pay": "678081/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust51",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_pay": "152934/5",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust54",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_pay": "1639027/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust56",
+     "tot_pay": "4083397/100",
+     "n_pay": "9/1"
+    },
+    {
+     "name": "cust57",
+     "tot_pay": "798521/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust58",
+     "tot_pay": "974873/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust59",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_pay": "94091/5",
+     "n_pay": "3/1"
+    }
+   ],
+   "note": "WHERE on an inner-array field is routed to an inner-array element filter",
+   "known_divergence": ""
+  },
+  {
+   "name": "combo/filters-on-both-levels",
+   "dsl": {
+    "localFilter": {
+     "loans": {
+      "loans.status": {
+       "$eq": "active"
+      }
+     },
+     "loans.payments": {
+      "loans.payments.amount": {
+       "$gt": 1000
+      }
+     }
+    },
+    "groupBy": [
+     "name"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.payments.amount",
+      "op": "sum",
+      "alias": "tot_pay"
+     },
+     {
+      "field": "loans.payments.amount",
+      "op": "count",
+      "alias": "n_pay"
+     }
+    ]
+   },
+   "group_cols": [
+    "name"
+   ],
+   "expected": [
+    {
+     "name": "cust01",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust02",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust03",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust04",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust05",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust06",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust07",
+     "tot_pay": "3068709/100",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust08",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust09",
+     "tot_pay": "221707/20",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust10",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust11",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust12",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust13",
+     "tot_pay": "41481/5",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust14",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust15",
+     "tot_pay": "826679/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust16",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust17",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust18",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust19",
+     "tot_pay": "1030643/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust20",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust21",
+     "tot_pay": "825667/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust22",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust23",
+     "tot_pay": "419287/50",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust24",
+     "tot_pay": "626738/25",
+     "n_pay": "4/1"
+    },
+    {
+     "name": "cust25",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust26",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust27",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust28",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust29",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust30",
+     "tot_pay": "171002/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust31",
+     "tot_pay": "502357/20",
+     "n_pay": "5/1"
+    },
+    {
+     "name": "cust32",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust33",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust34",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust35",
+     "tot_pay": "761917/50",
+     "n_pay": "3/1"
+    },
+    {
+     "name": "cust36",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust37",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust38",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust39",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust40",
+     "tot_pay": "6943/4",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust41",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust42",
+     "tot_pay": "673539/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust43",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust44",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust45",
+     "tot_pay": "1021891/100",
+     "n_pay": "2/1"
+    },
+    {
+     "name": "cust46",
+     "tot_pay": "205674/25",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust47",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust48",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust49",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust50",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust51",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust52",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust53",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust54",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust55",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust56",
+     "tot_pay": "426263/100",
+     "n_pay": "1/1"
+    },
+    {
+     "name": "cust57",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust58",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust59",
+     "tot_pay": null,
+     "n_pay": "0/1"
+    },
+    {
+     "name": "cust60",
+     "tot_pay": "807557/100",
+     "n_pay": "1/1"
+    }
+   ],
+   "note": "",
+   "known_divergence": ""
+  },
+  {
+   "name": "combo/where-localfilter-group-all-ops",
+   "dsl": {
+    "where": {
+     "segment": {
+      "$notnull": true
+     },
+     "salary": {
+      "$gte": 10000
+     },
+     "loans.status": {
+      "$ne": "written_off"
+     }
+    },
+    "groupBy": [
+     "dept"
+    ],
+    "aggregations": [
+     {
+      "field": "loans.product_type",
+      "op": "count_distinct",
+      "alias": "n_kinds"
+     },
+     {
+      "field": "loans.id",
+      "op": "count",
+      "alias": "n_loans"
+     },
+     {
+      "field": "loans.outstanding",
+      "op": "max",
+      "alias": "max_os"
+     }
+    ]
+   },
+   "group_cols": [
+    "dept"
+   ],
+   "expected": [
+    {
+     "dept": "Finance",
+     "max_os": "3445764/5",
+     "n_kinds": "5/1",
+     "n_loans": "18/1"
+    },
+    {
+     "dept": "IT",
+     "max_os": "55968391/100",
+     "n_kinds": "2/1",
+     "n_loans": "3/1"
+    },
+    {
+     "dept": "Marketing",
+     "max_os": "0/1",
+     "n_kinds": "2/1",
+     "n_loans": "2/1"
+    },
+    {
+     "dept": "Ops",
+     "max_os": "57311103/100",
+     "n_kinds": "4/1",
+     "n_loans": "6/1"
+    },
+    {
+     "dept": "Risk",
+     "max_os": "3960788/5",
+     "n_kinds": "5/1",
+     "n_loans": "13/1"
+    }
+   ],
+   "note": "parent WHERE + auto-routed loan filter ($ne on a non-null column behaves like SQL)",
+   "known_divergence": ""
+  }
+ ]
+}

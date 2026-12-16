@@ -172,22 +172,20 @@ func everHasInLastN(arr []interface{}, n int, targetVal float64) bool {
 	return false
 }
 
-// sumLastN sums the last n numeric elements of arr.
-func sumLastN(arr []interface{}, n int) float64 {
-	if len(arr) == 0 {
-		return 0
-	}
+// sumLastN sums the last n numeric elements of arr. found is false when the
+// window holds no numeric element (SQL: the sum of nothing is NULL).
+func sumLastN(arr []interface{}, n int) (total float64, found bool) {
 	start := len(arr) - n
 	if start < 0 {
 		start = 0
 	}
-	total := 0.0
 	for i := start; i < len(arr); i++ {
 		if f, ok := ToFloat64(arr[i]); ok {
 			total += f
+			found = true
 		}
 	}
-	return total
+	return total, found
 }
 
 // minInLastN returns the minimum numeric value in the last n elements of arr.
@@ -245,6 +243,9 @@ type avgAccum struct {
 	Count int
 }
 
+// distinctSet carries the distinct values of count_distinct between levels.
+type distinctSet map[string]struct{}
+
 // toAvgAccum coerces a value to avgAccum.
 // Accepts: avgAccum (pass-through), float64 (treat as sum=v, count=1).
 func toAvgAccum(v interface{}) (avgAccum, bool) {
@@ -299,21 +300,35 @@ func ComputeAggregation(values []interface{}, op string, params map[string]inter
 		return float64(len(values))
 
 	case "count_distinct":
-		seen := map[string]bool{}
+		// Return the set itself so nested/cross-record levels union the values
+		// (a distinct count of per-record distinct counts would double count).
+		// finaliseAggValue turns the set into its size at output.
+		seen := distinctSet{}
 		for _, v := range values {
 			if v == nil {
 				continue
 			}
-			seen[fmt.Sprintf("%v", v)] = true
+			if prior, ok := v.(distinctSet); ok {
+				for k := range prior {
+					seen[k] = struct{}{}
+				}
+				continue
+			}
+			seen[fmt.Sprintf("%v", v)] = struct{}{}
 		}
-		return float64(len(seen))
+		return seen
 
 	case "sum":
 		total := 0.0
+		seen := false
 		for _, v := range values {
 			if f, ok := ToFloat64(v); ok {
 				total += f
+				seen = true
 			}
+		}
+		if !seen {
+			return nil // SQL: SUM over zero non-NULL values is NULL
 		}
 		return total
 
@@ -343,23 +358,9 @@ func ComputeAggregation(values []interface{}, op string, params map[string]inter
 		if totalCount == 0 {
 			return nil
 		}
-		// If all inputs were raw numerics (not avgAccum), we are in the "leaf"
-		// call: return an avgAccum so callers can weight-combine further.
-		// If any input was already an avgAccum, we are in the final combine phase:
-		// return the collapsed float64.
-		allRaw := true
-		for _, v := range values {
-			if _, isAcc := v.(avgAccum); isAcc {
-				allRaw = false
-				break
-			}
-		}
-		if allRaw {
-			// Leaf pass: return accumulator for upstream combining.
-			return avgAccum{Sum: totalSum, Count: totalCount}
-		}
-		// Final combine pass: collapse to float64.
-		return totalSum / float64(totalCount)
+		// Always return the carrier: collapsing here would turn a multi-level
+		// roll-up into a mean of means. finaliseAggValue divides once, at output.
+		return avgAccum{Sum: totalSum, Count: totalCount}
 
 	case "min":
 		if len(values) == 0 {
@@ -496,12 +497,20 @@ func ComputeAggregation(values []interface{}, op string, params map[string]inter
 	case "sum_last_n":
 		n := lastN(params)
 		total := 0.0
+		seen := false
 		for _, v := range values {
 			if arr, ok := v.([]interface{}); ok {
-				total += sumLastN(arr, n)
+				if t, found := sumLastN(arr, n); found {
+					total += t
+					seen = true
+				}
 			} else if f, ok := ToFloat64(v); ok {
 				total += f
+				seen = true
 			}
+		}
+		if !seen {
+			return nil
 		}
 		return total
 
@@ -549,7 +558,7 @@ func ComputeAggregation(values []interface{}, op string, params map[string]inter
 // that a single positive record makes the whole group positive.
 func CrossRecordOp(op string) string {
 	switch op {
-	case "sum", "count", "count_rows", "count_distinct", "count_last_n",
+	case "sum", "count", "count_rows", "count_last_n",
 		"sum_last_n", "count_date_last_n", "count_since":
 		return "sum"
 	case "ever_has_last_n":
@@ -561,8 +570,12 @@ func CrossRecordOp(op string) string {
 
 func zeroForOp(op string) (interface{}, bool) {
 	switch op {
-	case "sum", "count", "count_rows", "count_distinct", "ever_has_last_n",
-		"count_last_n", "sum_last_n", "count_date_last_n", "count_since", "min_last_n":
+	// SQL semantics: only count-like operations are 0 over an empty set;
+	// sum/avg/min/max (and their windowed forms) are NULL.
+	case "count_distinct":
+		return distinctSet{}, true
+	case "count", "count_rows", "ever_has_last_n",
+		"count_last_n", "count_date_last_n", "count_since":
 		return 0.0, true
 	default:
 		return nil, false
@@ -596,8 +609,13 @@ func AggregateArrayField(record map[string]interface{}, agg AggConfig, arrayPath
 	var values []interface{}
 	for _, elem := range arr {
 		if elemMap, ok := elem.(map[string]interface{}); ok {
+			if !inConfiguredDateWindow(elemMap, agg.Params) {
+				continue
+			}
 			if val, ok2 := GetFieldValue(elemMap, relField); ok2 {
 				values = append(values, val)
+			} else if op := agg.Op; op == "count_rows" {
+				values = append(values, nil)
 			}
 		}
 	}
@@ -610,4 +628,21 @@ func AggregateArrayField(record map[string]interface{}, agg AggConfig, arrayPath
 	}
 
 	return ComputeAggregation(values, agg.Op, agg.Params), true
+}
+
+// inConfiguredDateWindow applies a metric's date_field window (n, unit,
+// ref_date) to one array element. Missing or non-string dates are kept, as in
+// the nested-array path.
+func inConfiguredDateWindow(element map[string]interface{}, params map[string]interface{}) bool {
+	dateField := getParamString(params, "date_field")
+	if dateField == "" {
+		return true
+	}
+	date, found := GetFieldValue(element, dateField)
+	text, valid := date.(string)
+	if !found || !valid {
+		return true
+	}
+	unit := getParamString(params, "unit")
+	return IsWithinPeriod(text, lastN(params), getParamString(params, "ref_date"), unit)
 }

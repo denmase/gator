@@ -242,10 +242,18 @@ func classifyGroupBy(groupBy []string, schema []FieldInfo) ([]groupByInfo, strin
 // the array key is set to nil, preserving the guarantee that every parent
 // record appears in at least one output row.
 func explodeRecords(records []map[string]interface{}, arrayPath string) []map[string]interface{} {
+	rows, _ := explodeRecordsIndexed(records, arrayPath)
+	return rows
+}
+
+// explodeRecordsIndexed is explodeRecords that also returns the source record
+// position of every flat row (see explodeRecordsCOWIndexed).
+func explodeRecordsIndexed(records []map[string]interface{}, arrayPath string) ([]map[string]interface{}, []int) {
 	parts := strings.Split(arrayPath, ".")
 
 	var result []map[string]interface{}
-	for _, rec := range records {
+	var origin []int
+	for recIdx, rec := range records {
 		// Navigate on the original to find the array (read-only peek).
 		parentMap, key, found := NavigateToParent(rec, parts)
 		if !found {
@@ -256,6 +264,7 @@ func explodeRecords(records []map[string]interface{}, arrayPath string) []map[st
 			}
 			_ = parentMap // silence unused warning
 			result = append(result, flat)
+			origin = append(origin, recIdx)
 			continue
 		}
 
@@ -266,6 +275,7 @@ func explodeRecords(records []map[string]interface{}, arrayPath string) []map[st
 				pm[k] = nil
 			}
 			result = append(result, flat)
+			origin = append(origin, recIdx)
 			continue
 		}
 
@@ -279,9 +289,10 @@ func explodeRecords(records []map[string]interface{}, arrayPath string) []map[st
 				pm[k] = elem
 			}
 			result = append(result, flat)
+			origin = append(origin, recIdx)
 		}
 	}
-	return result
+	return result, origin
 }
 
 // navigateToParentInCopy is NavigateToParent adapted for the 3-return signature
@@ -305,11 +316,14 @@ func shallowCopyMapExcept(m map[string]interface{}, except string) map[string]in
 // finaliseAggValue converts internal avgAccum carriers to their final float64
 // value before placing the result in an output row. All other types pass through.
 func finaliseAggValue(v interface{}) interface{} {
-	if acc, ok := v.(avgAccum); ok {
-		if acc.Count == 0 {
+	switch x := v.(type) {
+	case avgAccum:
+		if x.Count == 0 {
 			return nil
 		}
-		return acc.Sum / float64(acc.Count)
+		return x.Sum / float64(x.Count)
+	case distinctSet:
+		return float64(len(x))
 	}
 	return v
 }
@@ -630,39 +644,35 @@ func aggregateStandard(filtered []map[string]interface{}, req AggregateRequest, 
 //    the exploded array and are aggregated across all flat rows in the group.
 //  - parentAggs: all other fields — they live on the parent record and are
 //    duplicated across flat rows.  These are deduplicated before aggregation
-//    by collecting one value per distinct parent (identified by the values of
-//    all parent-level GROUP BY fields).
+//    by collecting one value per distinct source record in each group.
 // aggregateExplodedTransparent wraps aggregateExploded using COW explode (PERF-03)
 // and is called automatically by Aggregate when explode mode is detected.
 func aggregateExplodedTransparent(filtered []map[string]interface{}, req AggregateRequest, explodePath string, store *Store) []interface{} {
 	// Use COW explode instead of DeepCopyMap — 8.8× faster, 12.7× less memory.
-	flatRows := explodeRecordsCOW(filtered, explodePath, store)
+	flatRows, origin := explodeRecordsCOWIndexed(filtered, explodePath, store)
 
 	groups := map[string][]map[string]interface{}{}
+	groupOrigins := map[string][]int{}
 	var groupOrder []string
 	if len(req.GroupBy) == 0 {
 		groups["__all__"] = flatRows
+		groupOrigins["__all__"] = origin
 		groupOrder = []string{"__all__"}
 	} else {
-		for _, m := range flatRows {
+		for i, m := range flatRows {
 			key := buildGroupKey(m, req.GroupBy)
 			if _, exists := groups[key]; !exists {
 				groupOrder = append(groupOrder, key)
 			}
 			groups[key] = append(groups[key], m)
-		}
-	}
-
-	var parentGBFields []string
-	for _, gb := range req.GroupBy {
-		if !strings.HasPrefix(gb, explodePath+".") {
-			parentGBFields = append(parentGBFields, gb)
+			groupOrigins[key] = append(groupOrigins[key], origin[i])
 		}
 	}
 
 	results := make([]interface{}, 0, len(groupOrder))
 	for _, key := range groupOrder {
 		rows := groups[key]
+		origins := groupOrigins[key]
 		row := newOrderedMap()
 		if key != "__all__" && len(rows) > 0 {
 			for _, gb := range req.GroupBy {
@@ -682,18 +692,33 @@ func aggregateExplodedTransparent(filtered []map[string]interface{}, req Aggrega
 			var vals []interface{}
 			if isArrayField {
 				for _, r := range rows {
-					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
-						vals = append(vals, v)
+					element, _ := GetFieldValue(r, explodePath)
+					if element == nil {
+						// Ghost row of a parent without elements: no element to count.
+						continue
+					}
+					elementMap, _ := element.(map[string]interface{})
+					if !inConfiguredDateWindow(elementMap, agg.Params) {
+						continue
+					}
+					// The field may sit inside a further array below the exploded one
+					// (loans.payments.amount while exploding loans): every inner
+					// element contributes a value, an inner empty array none.
+					for _, v := range collectLeafValues(r, strings.Split(agg.Field, ".")) {
+						if v != nil || agg.Op == "count_rows" {
+							vals = append(vals, v)
+						}
 					}
 				}
 			} else {
-				seen := map[string]bool{}
-				for _, r := range rows {
-					pk := buildGroupKey(r, parentGBFields)
-					if seen[pk] {
+				// One value per distinct source record in the group, like SQL
+				// aggregating a parent column over DISTINCT parent rows.
+				seen := map[int]bool{}
+				for ri, r := range rows {
+					if seen[origins[ri]] {
 						continue
 					}
-					seen[pk] = true
+					seen[origins[ri]] = true
 					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
 						vals = append(vals, v)
 					}
@@ -713,35 +738,30 @@ func aggregateExplodedTransparent(filtered []map[string]interface{}, req Aggrega
 }
 
 func aggregateExploded(filtered []map[string]interface{}, req AggregateRequest, schema []FieldInfo, explodePath string) []interface{} {
-	flatRows := explodeRecords(filtered, explodePath)
+	flatRows, origin := explodeRecordsIndexed(filtered, explodePath)
 
 	groups := map[string][]map[string]interface{}{}
+	groupOrigins := map[string][]int{}
 	var groupOrder []string
-
 	if len(req.GroupBy) == 0 {
 		groups["__all__"] = flatRows
+		groupOrigins["__all__"] = origin
 		groupOrder = []string{"__all__"}
 	} else {
-		for _, m := range flatRows {
+		for i, m := range flatRows {
 			key := buildGroupKey(m, req.GroupBy)
 			if _, exists := groups[key]; !exists {
 				groupOrder = append(groupOrder, key)
 			}
 			groups[key] = append(groups[key], m)
-		}
-	}
-
-	// Identify parent-level GROUP BY fields (used to build a dedup key per parent).
-	var parentGBFields []string
-	for _, gb := range req.GroupBy {
-		if !strings.HasPrefix(gb, explodePath+".") {
-			parentGBFields = append(parentGBFields, gb)
+			groupOrigins[key] = append(groupOrigins[key], origin[i])
 		}
 	}
 
 	results := make([]interface{}, 0, len(groupOrder))
 	for _, key := range groupOrder {
 		rows := groups[key]
+		origins := groupOrigins[key]
 		row := newOrderedMap()
 
 		if key != "__all__" && len(rows) > 0 {
@@ -766,21 +786,33 @@ func aggregateExploded(filtered []map[string]interface{}, req AggregateRequest, 
 			if isArrayField {
 				// Array-level field: aggregate across all flat rows.
 				for _, r := range rows {
-					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
-						vals = append(vals, v)
+					element, _ := GetFieldValue(r, explodePath)
+					if element == nil {
+						// Ghost row of a parent without elements: no element to count.
+						continue
+					}
+					elementMap, _ := element.(map[string]interface{})
+					if !inConfiguredDateWindow(elementMap, agg.Params) {
+						continue
+					}
+					// The field may sit inside a further array below the exploded one
+					// (loans.payments.amount while exploding loans): every inner
+					// element contributes a value, an inner empty array none.
+					for _, v := range collectLeafValues(r, strings.Split(agg.Field, ".")) {
+						if v != nil || agg.Op == "count_rows" {
+							vals = append(vals, v)
+						}
 					}
 				}
 			} else {
-				// Parent-level field: deduplicate by parent identity before aggregating.
-				// Two flat rows belong to the same parent if they share identical values
-				// for all parent-level GROUP BY fields.
-				seen := map[string]bool{}
-				for _, r := range rows {
-					parentKey := buildGroupKey(r, parentGBFields)
-					if seen[parentKey] {
+				// Parent-level field: one value per distinct source record in the
+				// group, like SQL aggregating a parent column over DISTINCT parent rows.
+				seen := map[int]bool{}
+				for ri, r := range rows {
+					if seen[origins[ri]] {
 						continue
 					}
-					seen[parentKey] = true
+					seen[origins[ri]] = true
 					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
 						vals = append(vals, v)
 					}
@@ -875,6 +907,8 @@ func aggregateNestedField(record map[string]interface{}, ca aggClassified, depth
 			}
 			if v, ok2 := GetFieldValue(elemMap, relField); ok2 {
 				vals = append(vals, v)
+			} else if ca.Op == "count_rows" {
+				vals = append(vals, nil) // one row per element even when the field is missing
 			}
 		}
 		if len(vals) == 0 {
@@ -916,4 +950,30 @@ func aggregateNestedField(record map[string]interface{}, ca aggClassified, depth
 		return nil
 	}
 	return ComputeAggregation(perElem, CrossRecordOp(ca.Op), ca.Params)
+}
+
+// collectLeafValues resolves a dot path against node and returns one value per
+// leaf. An array met along the way fans out over its elements (a primitive
+// history array at the leaf stays one value); a missing or null step yields one
+// nil, an empty array yields none.
+func collectLeafValues(node interface{}, parts []string) []interface{} {
+	if len(parts) == 0 {
+		return []interface{}{node}
+	}
+	switch cur := node.(type) {
+	case map[string]interface{}:
+		next, ok := cur[parts[0]]
+		if !ok {
+			return []interface{}{nil}
+		}
+		return collectLeafValues(next, parts[1:])
+	case []interface{}:
+		var out []interface{}
+		for _, elem := range cur {
+			out = append(out, collectLeafValues(elem, parts)...)
+		}
+		return out
+	default:
+		return []interface{}{nil}
+	}
 }

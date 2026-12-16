@@ -22,6 +22,15 @@ func EvaluateWhere(record map[string]interface{}, where map[string]map[string]in
 }
 
 func evaluateOp(val interface{}, found bool, op string, opVal interface{}) bool {
+	// SQL three-valued logic: comparing NULL with anything is UNKNOWN, so the row
+	// does not match. Without this, the string fallback in compareValues ranks
+	// the text "<nil>" above digits, making a missing value satisfy "$gt 0".
+	if val == nil {
+		switch op {
+		case "$eq", "$gt", "$gte", "$lt", "$lte":
+			return false
+		}
+	}
 	switch op {
 	case "$eq":
 		return found && compareValues(val, opVal) == 0
@@ -188,26 +197,49 @@ func ApplyLocalFilters(data []interface{}, localFilter map[string]map[string]map
 				stripped[rel] = ops
 			}
 
-			parts := strings.Split(arrayPath, ".")
-			parent, key, found := NavigateToParent(copied, parts)
-			if !found {
-				continue
-			}
-			arr, ok := parent[key].([]interface{})
-			if !ok {
-				continue
-			}
-			var kept []interface{}
-			for _, elem := range arr {
-				if elemMap, ok := elem.(map[string]interface{}); ok {
-					if EvaluateWhere(elemMap, stripped) {
-						kept = append(kept, elem)
-					}
-				}
-			}
-			parent[key] = kept
+			forEachArrayTarget(copied, strings.Split(arrayPath, "."), func(parent map[string]interface{}, key string) {
+				filterArrayInPlace(parent, key, stripped)
+			})
 		}
 		result[i] = copied
 	}
 	return result
+}
+
+// forEachArrayTarget calls fn for every array found at path parts below node.
+// An intermediate array (e.g. "loans" in "loans.payments") is entered element
+// by element, so a filter on an inner array applies inside every outer element
+// instead of being silently ignored.
+func forEachArrayTarget(node map[string]interface{}, parts []string, fn func(parent map[string]interface{}, key string)) {
+	if len(parts) == 0 {
+		return
+	}
+	if len(parts) == 1 {
+		if _, ok := node[parts[0]].([]interface{}); ok {
+			fn(node, parts[0])
+		}
+		return
+	}
+	switch next := node[parts[0]].(type) {
+	case map[string]interface{}:
+		forEachArrayTarget(next, parts[1:], fn)
+	case []interface{}:
+		for _, elem := range next {
+			if m, ok := elem.(map[string]interface{}); ok {
+				forEachArrayTarget(m, parts[1:], fn)
+			}
+		}
+	}
+}
+
+// filterArrayInPlace keeps only the elements of parent[key] that satisfy cond.
+func filterArrayInPlace(parent map[string]interface{}, key string, cond map[string]map[string]interface{}) {
+	arr, _ := parent[key].([]interface{})
+	var kept []interface{}
+	for _, elem := range arr {
+		if elemMap, ok := elem.(map[string]interface{}); ok && EvaluateWhere(elemMap, cond) {
+			kept = append(kept, elem)
+		}
+	}
+	parent[key] = kept
 }

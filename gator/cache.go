@@ -113,10 +113,20 @@ func (s *Store) splitPath(path string) []string {
 //
 // Dampak: 45 MB/op → 3.5 MB/op untuk 500 records × 10 elements (8.8×).
 func explodeRecordsCOW(records []map[string]interface{}, arrayPath string, store *Store) []map[string]interface{} {
+	rows, _ := explodeRecordsCOWIndexed(records, arrayPath, store)
+	return rows
+}
+
+// explodeRecordsCOWIndexed is explodeRecordsCOW that also returns, for every
+// flat row, the position of the source record it came from. Parent-level
+// measures use it to count each source record once per group (SQL: one value
+// per distinct parent row), whatever its parent columns happen to hold.
+func explodeRecordsCOWIndexed(records []map[string]interface{}, arrayPath string, store *Store) ([]map[string]interface{}, []int) {
 	parts := store.splitPath(arrayPath)
 
 	var result []map[string]interface{}
-	for _, rec := range records {
+	var origin []int
+	for recIdx, rec := range records {
 		flat := shallowCopyMap(rec)
 		if len(parts) > 1 {
 			cowIntermediate(flat, parts[:len(parts)-1])
@@ -125,6 +135,7 @@ func explodeRecordsCOW(records []map[string]interface{}, arrayPath string, store
 		parentMap, key, found := NavigateToParent(flat, parts)
 		if !found {
 			result = append(result, flat)
+			origin = append(origin, recIdx)
 			continue
 		}
 
@@ -132,6 +143,7 @@ func explodeRecordsCOW(records []map[string]interface{}, arrayPath string, store
 		if !ok || len(arr) == 0 {
 			parentMap[key] = nil
 			result = append(result, flat)
+			origin = append(origin, recIdx)
 			continue
 		}
 
@@ -147,9 +159,10 @@ func explodeRecordsCOW(records []map[string]interface{}, arrayPath string, store
 				pm[k] = elem
 			}
 			result = append(result, elemFlat)
+			origin = append(origin, recIdx)
 		}
 	}
-	return result
+	return result, origin
 }
 
 // shallowCopyMap membuat satu-level copy dari m (values di-share).
@@ -221,12 +234,8 @@ func applyLocalFiltersLazy(data []interface{}, localFilter map[string]map[string
 		// Lazy check: apakah record ini punya salah satu target array?
 		needsCopy := false
 		for _, sp := range specs {
-			parent, key, found := NavigateToParent(m, sp.parts)
-			if !found {
-				continue
-			}
-			if _, isArr := parent[key].([]interface{}); isArr {
-				needsCopy = true
+			forEachArrayTarget(m, sp.parts, func(map[string]interface{}, string) { needsCopy = true })
+			if needsCopy {
 				break
 			}
 		}
@@ -239,23 +248,10 @@ func applyLocalFiltersLazy(data []interface{}, localFilter map[string]map[string
 		// Record perlu di-filter: deep copy sekarang.
 		copied := DeepCopyMap(m)
 		for _, sp := range specs {
-			parent, key, found := NavigateToParent(copied, sp.parts)
-			if !found {
-				continue
-			}
-			arr, ok := parent[key].([]interface{})
-			if !ok {
-				continue
-			}
-			var kept []interface{}
-			for _, elem := range arr {
-				if elemMap, ok := elem.(map[string]interface{}); ok {
-					if EvaluateWhere(elemMap, sp.stripped) {
-						kept = append(kept, elem)
-					}
-				}
-			}
-			parent[key] = kept
+			sp := sp
+			forEachArrayTarget(copied, sp.parts, func(parent map[string]interface{}, key string) {
+				filterArrayInPlace(parent, key, sp.stripped)
+			})
 		}
 		result[i] = copied
 	}
