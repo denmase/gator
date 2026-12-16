@@ -183,9 +183,10 @@ Regenerasi fixture: `python3 gator/testdata/sqlparity/gen.py`.
 | `localFilter` / `where` pada array di dalam array | Berlaku di dalam setiap elemen luar |
 | `date_field` + `n`/`unit`/`ref_date` | Membatasi elemen array pada setiap level |
 
-Perbedaan yang disengaja dari SQL (ditandai `known_divergence` di test): `$ne`/`$nin` ikut mengembalikan `null`/field hilang,
-dan ukuran level parent saat `groupBy` memuat field array dihitung sekali per kunci grup parent (gunakan kolom parent yang unik
-agar sama dengan SQL).
+Perbedaan yang disengaja dari SQL (ditandai `known_divergence` di test): `$ne`/`$nin` ikut mengembalikan `null`/field hilang.
+
+Ukuran level parent (mis. `sum(salary)`) saat `groupBy` memuat field array dihitung sekali per record sumber di setiap grup,
+seperti SQL atas baris parent yang distinct. Record yang sama dikirim dua kali dihitung dua kali, jadi hapus duplikat sebelum agregasi.
 
 ## Format Data
 

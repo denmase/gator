@@ -332,24 +332,19 @@ for r in rows:
 add("explode/product-only-parent-measure-distinct-customers",
     {"groupBy": ["loans.product_type"], "aggregations": [agg("loans.outstanding", "sum", "tot_os"), agg("loans.id", "count", "n_loans"), agg("salary", "sum", "salary")]},
     rows, [("loans.product_type", "product_type")], ["tot_os", "salary"], ["n_loans"],
-    known="with no parent column in GROUP BY, gator treats every row of a group as the same parent and keeps ONE salary per group "
-          "(bureau 'one customer per record' design); SQL sums one salary per distinct customer",
     note="expected: each customer's salary once per product group (distinct customers)")
 
 # explode with parent-level group column that is NOT unique per customer (dept)
-sal_rows = q("""SELECT c.dept dept, l.product_type product_type,
-                       (SELECT SUM(salary_c) FROM customer cc WHERE cc.dept=c.dept AND cc.id IN
-                         (SELECT customer_id FROM loan l2 WHERE l2.product_type=l.product_type)) sal,
-                       SUM(l.outstanding_c) s
-                FROM customer c JOIN loan l ON l.customer_id=c.id GROUP BY c.dept, l.product_type""")
+sal_rows = q("""SELECT dept, product_type, SUM(salary_c) sal, SUM(os) s FROM (
+                  SELECT c.id cid, c.dept dept, c.salary_c salary_c, l.product_type product_type, SUM(l.outstanding_c) os
+                  FROM customer c LEFT JOIN loan l ON l.customer_id=c.id GROUP BY c.id, l.product_type)
+                GROUP BY dept, product_type""")
 for r in sal_rows:
     r["salary"], r["tot_os"] = r["sal"], r["s"]
 add("explode/dept-x-product-parent-measure",
     {"groupBy": ["dept", "loans.product_type"], "aggregations": [agg("salary", "sum", "salary"), agg("loans.outstanding", "sum", "tot_os")]},
     sal_rows, [("dept", "dept"), ("loans.product_type", "product_type")], ["salary", "tot_os"], [],
-    known="gator dedups parent measures by the parent GROUP BY key only (dept), so several customers of one dept collapse to a single salary; "
-          "SQL sums one salary per distinct customer. Documented bureau 'one customer per record' design (AGGREGATION_AUDIT_2026_10_13.md)",
-    note="differs when more than one customer shares the parent group key")
+    note="several customers of one dept: each customer's salary once per (dept, product) group")
 
 # ============================= 5. localFilter (LEFT JOIN ... ON) ==============
 rows = explode_sql("AND l.status = 'active'")

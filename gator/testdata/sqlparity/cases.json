@@ -3178,7 +3178,7 @@
     }
    ],
    "note": "expected: each customer's salary once per product group (distinct customers)",
-   "known_divergence": "with no parent column in GROUP BY, gator treats every row of a group as the same parent and keeps ONE salary per group (bureau 'one customer per record' design); SQL sums one salary per distinct customer"
+   "known_divergence": ""
   },
   {
    "name": "explode/dept-x-product-parent-measure",
@@ -3205,6 +3205,12 @@
     "loans.product_type"
    ],
    "expected": [
+    {
+     "dept": "Finance",
+     "loans.product_type": null,
+     "salary": "12956173/50",
+     "tot_os": null
+    },
     {
      "dept": "Finance",
      "loans.product_type": "auto",
@@ -3234,6 +3240,12 @@
      "loans.product_type": "personal loan",
      "salary": "34968047/100",
      "tot_os": "97243621/50"
+    },
+    {
+     "dept": "IT",
+     "loans.product_type": null,
+     "salary": "2612553/50",
+     "tot_os": null
     },
     {
      "dept": "IT",
@@ -3267,6 +3279,12 @@
     },
     {
      "dept": "Marketing",
+     "loans.product_type": null,
+     "salary": "712641/5",
+     "tot_os": null
+    },
+    {
+     "dept": "Marketing",
      "loans.product_type": "auto",
      "salary": "5622821/100",
      "tot_os": "0/1"
@@ -3294,6 +3312,12 @@
      "loans.product_type": "personal loan",
      "salary": "168883/5",
      "tot_os": "121203103/100"
+    },
+    {
+     "dept": "Ops",
+     "loans.product_type": null,
+     "salary": "2959494/25",
+     "tot_os": null
     },
     {
      "dept": "Ops",
@@ -3327,6 +3351,12 @@
     },
     {
      "dept": "Risk",
+     "loans.product_type": null,
+     "salary": "792776/5",
+     "tot_os": null
+    },
+    {
+     "dept": "Risk",
      "loans.product_type": "auto",
      "salary": "5966479/50",
      "tot_os": "28403937/10"
@@ -3356,8 +3386,8 @@
      "tot_os": "215511251/100"
     }
    ],
-   "note": "differs when more than one customer shares the parent group key",
-   "known_divergence": "gator dedups parent measures by the parent GROUP BY key only (dept), so several customers of one dept collapse to a single salary; SQL sums one salary per distinct customer. Documented bureau 'one customer per record' design (AGGREGATION_AUDIT_2026_10_13.md)"
+   "note": "several customers of one dept: each customer's salary once per (dept, product) group",
+   "known_divergence": ""
   },
   {
    "name": "localfilter/active-explode-ghost-when-all-filtered",
