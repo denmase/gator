@@ -21,33 +21,119 @@ type FieldInfo struct {
 	ArrayPath string `json:"arrayPath,omitempty"`
 }
 
-// DetectSchemaFromSample scans up to maxSchemaSample records and returns the
-// schema of the first record that contains at least one non-empty array_object.
-// This avoids the bug where data[0] has an empty array (e.g. credits:[]) and
-// the engine misclassifies all array-level fields as parent-level.
-//
-// Falls back to DetectSchema(data[0]) if no record with a non-empty array_object
-// is found within the sample window, or if data is empty.
-const maxSchemaSample = 10
+// DetectSchemaFromSample infers one schema from the union of up to
+// maxSchemaRecords records (and up to maxSchemaElements elements of every
+// array). Looking at a single record is not enough: the first record may hold an
+// empty or null value (credits: [], payments: [], city: null) while a later one
+// proves the field is an array of objects. Misclassifying such a field makes the
+// engine treat array-level fields as parent-level and silently return wrong
+// totals. A concrete type always wins over "null" and "array_empty"; between two
+// concrete types the first one seen is kept.
+const (
+	maxSchemaRecords  = 10_000
+	maxSchemaElements = 10_000
+)
 
 func DetectSchemaFromSample(data []interface{}) []FieldInfo {
 	if len(data) == 0 {
 		return nil
 	}
+	merged := map[string]FieldInfo{}
 	for i, rec := range data {
-		if i >= maxSchemaSample {
+		if i >= maxSchemaRecords {
 			break
 		}
-		schema := DetectSchema(rec, "", "")
-		for _, fi := range schema {
-			if fi.Type == "array_object" {
-				return schema // found a record with non-empty object array
+		mergeSchema(merged, rec, "", "")
+	}
+	out := make([]FieldInfo, 0, len(merged))
+	for _, f := range merged {
+		out = append(out, f)
+	}
+	// Same order as DetectSchema: depth-first over alphabetically sorted keys,
+	// so compare path segment by segment.
+	sort.Slice(out, func(i, j int) bool {
+		a, b := strings.Split(out[i].Path, "."), strings.Split(out[j].Path, ".")
+		for k := 0; k < len(a) && k < len(b); k++ {
+			if a[k] != b[k] {
+				return a[k] < b[k]
 			}
 		}
-	}
-	// Fallback: use first record
-	return DetectSchema(data[0], "", "")
+		return len(a) < len(b)
+	})
+	return out
 }
+
+func schemaRank(t string) int {
+	switch t {
+	case "null":
+		return 0
+	case "array_empty":
+		return 1
+	default:
+		return 2
+	}
+}
+
+func recordSchemaField(into map[string]FieldInfo, f FieldInfo) {
+	if prior, ok := into[f.Path]; !ok || schemaRank(f.Type) > schemaRank(prior.Type) {
+		into[f.Path] = f
+	}
+}
+
+// mergeSchema is DetectSchema that accumulates into a map and looks at every
+// element of an array (bounded) instead of only the first.
+func mergeSchema(into map[string]FieldInfo, data interface{}, prefix, currentArrayPath string) {
+	switch v := data.(type) {
+	case map[string]interface{}:
+		for k, child := range v {
+			p := k
+			if prefix != "" {
+				p = prefix + "." + k
+			}
+			mergeSchema(into, child, p, currentArrayPath)
+		}
+	case []interface{}:
+		if len(v) == 0 {
+			recordSchemaField(into, FieldInfo{Path: prefix, Type: "array_empty", ArrayPath: currentArrayPath})
+			return
+		}
+		objects := false
+		var primitive interface{}
+		for i, elem := range v {
+			if i >= maxSchemaElements {
+				break
+			}
+			if m, ok := elem.(map[string]interface{}); ok {
+				if !objects {
+					objects = true
+					recordSchemaField(into, FieldInfo{Path: prefix, Type: "array_object", ArrayPath: currentArrayPath})
+				}
+				mergeSchema(into, m, prefix, prefix)
+			} else if primitive == nil && elem != nil {
+				primitive = elem
+			}
+		}
+		if !objects {
+			typ := "array_primitive"
+			switch primitive.(type) {
+			case float64, int, int32, int64:
+				typ = "array_number"
+			case string:
+				typ = "array_string"
+			}
+			recordSchemaField(into, FieldInfo{Path: prefix, Type: typ, ArrayPath: currentArrayPath})
+		}
+	case float64, int, int32, int64:
+		recordSchemaField(into, FieldInfo{Path: prefix, Type: "number", ArrayPath: currentArrayPath})
+	case string:
+		recordSchemaField(into, FieldInfo{Path: prefix, Type: "string", ArrayPath: currentArrayPath})
+	case bool:
+		recordSchemaField(into, FieldInfo{Path: prefix, Type: "boolean", ArrayPath: currentArrayPath})
+	case nil:
+		recordSchemaField(into, FieldInfo{Path: prefix, Type: "null", ArrayPath: currentArrayPath})
+	}
+}
+
 // of FieldInfo entries, one per leaf or array node.  It recurses into nested
 // objects and marks fields inside arrays with their ancestor ArrayPath so the
 // engine can decide whether to apply parent-level or array-level aggregation.

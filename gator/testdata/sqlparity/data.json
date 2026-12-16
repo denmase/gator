@@ -1,0 +1,3286 @@
+[
+ {
+  "id": 1,
+  "name": "cust01",
+  "dept": "IT",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 52251.06,
+  "loans": []
+ },
+ {
+  "id": 2,
+  "name": "cust02",
+  "dept": "Marketing",
+  "city": "Bandung",
+  "segment": "corporate"
+ },
+ {
+  "id": 3,
+  "name": "cust03",
+  "dept": "Marketing",
+  "city": null,
+  "segment": "corporate",
+  "salary": 56228.21,
+  "loans": [
+   {
+    "id": 9001,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2024-02-10",
+    "limit": 50000.00,
+    "dpd_hist": [
+     0,
+     0,
+     0
+    ],
+    "payments": [],
+    "outstanding": 0.00
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "name": "cust04",
+  "dept": "Finance",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 15726.44,
+  "loans": [
+   {
+    "id": 9002,
+    "product_type": "paylater",
+    "status": "active",
+    "open_date": "2026-03-15",
+    "limit": 10000.00,
+    "dpd_hist": [
+     null,
+     null,
+     7
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-01",
+      "amount": 123.45
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "name": "cust05",
+  "dept": "Marketing",
+  "city": "Bandung",
+  "segment": "sme",
+  "salary": 69263.02,
+  "loans": [
+   {
+    "id": 9003,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2025-12-31",
+    "limit": 20000.00,
+    "dpd_hist": [
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-01-02",
+      "amount": 0.00
+     },
+     {
+      "pay_date": "2026-01-03",
+      "amount": -1.00
+     }
+    ],
+    "outstanding": -25.00
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "name": "cust06",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 0.00
+ },
+ {
+  "id": 7,
+  "name": "cust07",
+  "dept": "Ops",
+  "city": "Jakarta",
+  "segment": "retail",
+  "salary": null,
+  "loans": [
+   {
+    "id": 11,
+    "product_type": "paylater",
+    "status": "active",
+    "open_date": "2024-06-24",
+    "limit": 871798.53,
+    "dpd_hist": [
+     31,
+     45,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-05-15",
+      "amount": 960.24
+     },
+     {
+      "pay_date": "2026-04-05",
+      "amount": 8138.55
+     },
+     {
+      "pay_date": "2026-04-24",
+      "amount": 8182.67
+     }
+    ],
+    "outstanding": 266381.01
+   },
+   {
+    "id": 12,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2024-10-17",
+    "limit": 451319.80,
+    "dpd_hist": [
+     190,
+     12,
+     0,
+     5,
+     130,
+     130
+    ],
+    "payments": []
+   },
+   {
+    "id": 13,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2024-04-15",
+    "limit": 272479.14,
+    "dpd_hist": [
+     0,
+     null,
+     12,
+     31,
+     190,
+     45,
+     12,
+     31,
+     5,
+     31,
+     0,
+     12,
+     45,
+     0,
+     130,
+     null,
+     95,
+     0,
+     0,
+     45,
+     12,
+     130,
+     0,
+     31
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-02",
+      "amount": 4556.49
+     }
+    ],
+    "outstanding": 314411.08
+   },
+   {
+    "id": 14,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2026-04-12",
+    "limit": 697591.58,
+    "dpd_hist": [
+     130,
+     190,
+     45,
+     190,
+     5,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-11-16",
+      "amount": 4345.48
+     },
+     {
+      "pay_date": "2025-05-14",
+      "amount": 7943.49
+     },
+     {
+      "pay_date": "2025-08-11",
+      "amount": 2076.90
+     }
+    ],
+    "outstanding": 317284.27
+   },
+   {
+    "id": 15,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2025-01-08",
+    "limit": 247469.17,
+    "dpd_hist": [],
+    "payments": [],
+    "outstanding": 354975.42
+   },
+   {
+    "id": 16,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2024-01-21",
+    "limit": 461588.45,
+    "dpd_hist": [
+     0,
+     0,
+     0,
+     45,
+     95,
+     0,
+     null,
+     12,
+     0,
+     45,
+     null,
+     0,
+     0,
+     5,
+     190,
+     95,
+     95,
+     12,
+     130,
+     190,
+     0,
+     95,
+     31,
+     31
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-04-12",
+      "amount": 8490.57
+     },
+     {
+      "pay_date": "2026-04-07",
+      "amount": 876.77
+     }
+    ],
+    "outstanding": 54305.38
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "name": "cust08",
+  "dept": "Ops",
+  "city": "Surabaya",
+  "segment": "sme",
+  "salary": 78978.89
+ },
+ {
+  "id": 9,
+  "name": "cust09",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": null,
+  "salary": 17995.88,
+  "loans": [
+   {
+    "id": 17,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2026-04-02",
+    "limit": 755167.60,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2026-01-18",
+      "amount": 3701.20
+     },
+     {
+      "pay_date": "2025-12-10",
+      "amount": 5553.94
+     },
+     {
+      "pay_date": "2025-12-27",
+      "amount": 996.55
+     },
+     {
+      "pay_date": "2025-03-05",
+      "amount": 1830.21
+     },
+     {
+      "pay_date": "2026-04-26",
+      "amount": 360.67
+     }
+    ],
+    "outstanding": 694618.37
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "name": "cust10",
+  "dept": "Ops",
+  "city": "Surabaya",
+  "segment": "sme",
+  "salary": 37799.74,
+  "loans": [
+   {
+    "id": 18,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2023-08-06",
+    "limit": 261701.60,
+    "dpd_hist": [],
+    "payments": [],
+    "outstanding": 573111.03
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "name": "cust11",
+  "dept": "Finance",
+  "city": "Medan",
+  "segment": "corporate",
+  "salary": 54478.21,
+  "loans": []
+ },
+ {
+  "id": 12,
+  "name": "cust12",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "retail",
+  "salary": 42614.62
+ },
+ {
+  "id": 13,
+  "name": "cust13",
+  "dept": "Ops",
+  "city": "Medan",
+  "segment": "corporate",
+  "salary": 69355.04,
+  "loans": [
+   {
+    "id": 19,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2024-02-01",
+    "limit": 506272.22,
+    "dpd_hist": [
+     31,
+     12,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-02-17",
+      "amount": 363.97
+     },
+     {
+      "pay_date": "2026-03-21",
+      "amount": 3180.14
+     },
+     {
+      "pay_date": "2026-04-14",
+      "amount": 5116.06
+     }
+    ],
+    "outstanding": 198571.69
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "name": "cust14",
+  "dept": "Ops",
+  "city": null,
+  "segment": "corporate",
+  "salary": 14827.25
+ },
+ {
+  "id": 15,
+  "name": "cust15",
+  "dept": "Ops",
+  "city": null,
+  "segment": "retail",
+  "salary": null,
+  "loans": [
+   {
+    "id": 20,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2025-02-12",
+    "limit": 98564.05,
+    "dpd_hist": [
+     0,
+     12,
+     130
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-12-02",
+      "amount": 2407.23
+     },
+     {
+      "pay_date": "2025-04-20",
+      "amount": 3114.77
+     },
+     {
+      "pay_date": "2026-01-07",
+      "amount": 3215.90
+     }
+    ],
+    "outstanding": 696005.69
+   },
+   {
+    "id": 21,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2026-03-07",
+    "limit": 695059.64,
+    "dpd_hist": [
+     0,
+     95,
+     95,
+     5,
+     null,
+     0,
+     0,
+     5,
+     5,
+     0,
+     190,
+     12
+    ],
+    "payments": [],
+    "outstanding": 762392.54
+   },
+   {
+    "id": 22,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2025-12-14",
+    "limit": 64607.30,
+    "dpd_hist": [
+     95,
+     0,
+     12,
+     95,
+     190,
+     5,
+     0,
+     0,
+     0,
+     12,
+     45,
+     0,
+     0,
+     0,
+     0,
+     95,
+     null,
+     31,
+     45,
+     190,
+     95,
+     31,
+     5,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-08-13",
+      "amount": 3180.96
+     },
+     {
+      "pay_date": "2026-04-10",
+      "amount": 8904.71
+     },
+     {
+      "pay_date": "2026-02-07",
+      "amount": 253.58
+     },
+     {
+      "pay_date": "2025-12-22",
+      "amount": 6315.50
+     },
+     {
+      "pay_date": "2025-10-28",
+      "amount": 3811.50
+     }
+    ],
+    "outstanding": 692960.72
+   },
+   {
+    "id": 23,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2024-01-02",
+    "limit": 366353.15,
+    "dpd_hist": [
+     130,
+     190,
+     12,
+     0,
+     130,
+     12
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-12",
+      "amount": 7409.51
+     },
+     {
+      "pay_date": "2026-04-11",
+      "amount": 1419.07
+     },
+     {
+      "pay_date": "2025-09-19",
+      "amount": 7705.00
+     }
+    ],
+    "outstanding": 549946.73
+   },
+   {
+    "id": 24,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2024-12-18",
+    "limit": 880091.69,
+    "dpd_hist": [
+     5,
+     130,
+     12,
+     null,
+     0,
+     45
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-09-08",
+      "amount": 4120.48
+     }
+    ],
+    "outstanding": 427214.64
+   },
+   {
+    "id": 25,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2023-11-14",
+    "limit": 73906.97,
+    "dpd_hist": [
+     0,
+     null,
+     0
+    ],
+    "payments": [],
+    "outstanding": 187074.52
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "name": "cust16",
+  "dept": "Finance",
+  "city": "Medan",
+  "segment": null,
+  "salary": 70595.29,
+  "loans": [
+   {
+    "id": 26,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2025-07-05",
+    "limit": 643376.90,
+    "dpd_hist": [
+     190,
+     130,
+     0,
+     null,
+     0,
+     0,
+     0,
+     190,
+     130,
+     0,
+     null,
+     null,
+     95,
+     45,
+     0,
+     null,
+     95,
+     5,
+     45,
+     190,
+     12,
+     45,
+     31,
+     190
+    ],
+    "payments": [],
+    "outstanding": 706658.71
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "name": "cust17",
+  "dept": "Finance",
+  "city": "Jakarta",
+  "segment": "corporate",
+  "salary": 45959.54,
+  "loans": [
+   {
+    "id": 27,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2025-11-15",
+    "limit": 845709.04,
+    "dpd_hist": [
+     0,
+     0,
+     45,
+     0,
+     12,
+     0,
+     95,
+     12,
+     45,
+     5,
+     130,
+     12
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-20",
+      "amount": 6276.57
+     },
+     {
+      "pay_date": "2025-05-20",
+      "amount": 3075.75
+     }
+    ],
+    "outstanding": 230769.78
+   },
+   {
+    "id": 28,
+    "product_type": "personal loan",
+    "status": "active",
+    "open_date": "2023-01-13",
+    "limit": 565218.42,
+    "dpd_hist": [
+     0,
+     5,
+     190,
+     130,
+     12,
+     null,
+     130,
+     190,
+     5,
+     5,
+     130,
+     12
+    ],
+    "payments": []
+   },
+   {
+    "id": 29,
+    "product_type": "credit card",
+    "status": "closed",
+    "open_date": "2025-05-10",
+    "limit": 117943.41,
+    "dpd_hist": [
+     0,
+     95,
+     12,
+     0,
+     0,
+     null,
+     null,
+     31,
+     45,
+     0,
+     95,
+     190,
+     0,
+     0,
+     0,
+     0,
+     190,
+     130,
+     0,
+     95,
+     0,
+     0,
+     95,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-18",
+      "amount": 101.77
+     },
+     {
+      "pay_date": "2025-07-21",
+      "amount": 5992.78
+     },
+     {
+      "pay_date": "2025-03-01",
+      "amount": 3859.44
+     },
+     {
+      "pay_date": "2026-04-28",
+      "amount": 1512.14
+     },
+     {
+      "pay_date": "2026-04-20",
+      "amount": 3282.15
+     }
+    ],
+    "outstanding": 212314.94
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "name": "cust18",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": "retail",
+  "salary": 48622.32
+ },
+ {
+  "id": 19,
+  "name": "cust19",
+  "dept": "Ops",
+  "city": "Surabaya",
+  "segment": null,
+  "salary": 15433.49,
+  "loans": [
+   {
+    "id": 30,
+    "product_type": "paylater",
+    "status": "active",
+    "open_date": "2024-01-27",
+    "limit": 409952.56,
+    "dpd_hist": [
+     0,
+     5,
+     130,
+     5,
+     0,
+     12,
+     95,
+     0,
+     95,
+     0,
+     95,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-03-06",
+      "amount": 2883.35
+     },
+     {
+      "pay_date": "2025-01-27",
+      "amount": 7423.08
+     }
+    ],
+    "outstanding": 373650.95
+   },
+   {
+    "id": 31,
+    "product_type": "credit card",
+    "status": "closed",
+    "open_date": "2025-01-01",
+    "limit": 328204.30,
+    "dpd_hist": [
+     190,
+     0,
+     0,
+     130,
+     5,
+     45
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-10",
+      "amount": 4547.93
+     }
+    ],
+    "outstanding": null
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "name": "cust20",
+  "dept": "Marketing",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 77812.82
+ },
+ {
+  "id": 21,
+  "name": "cust21",
+  "dept": "Risk",
+  "city": "Surabaya",
+  "segment": "sme",
+  "salary": 10125.98,
+  "loans": [
+   {
+    "id": 32,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2023-04-22",
+    "limit": 632101.75,
+    "dpd_hist": [
+     95,
+     0,
+     0,
+     null,
+     130,
+     0
+    ],
+    "payments": [],
+    "outstanding": 705006.28
+   },
+   {
+    "id": 33,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2024-03-03",
+    "limit": 764697.68,
+    "dpd_hist": [
+     95,
+     null,
+     null,
+     0,
+     12,
+     0
+    ],
+    "payments": [],
+    "outstanding": 615974.73
+   },
+   {
+    "id": 34,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2023-10-28",
+    "limit": 696169.35,
+    "dpd_hist": [],
+    "payments": [],
+    "outstanding": 208272.62
+   },
+   {
+    "id": 35,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2026-04-27",
+    "limit": 207169.13,
+    "dpd_hist": [
+     130,
+     5,
+     190,
+     190,
+     130,
+     31
+    ],
+    "payments": [],
+    "outstanding": 617068.77
+   },
+   {
+    "id": 36,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2025-09-01",
+    "limit": 895126.18,
+    "dpd_hist": [
+     0,
+     5,
+     130,
+     31,
+     130,
+     45,
+     0,
+     31,
+     45,
+     190,
+     45,
+     31,
+     190,
+     0,
+     0,
+     5,
+     12,
+     130,
+     95,
+     95,
+     130,
+     null,
+     45,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-04",
+      "amount": 5398.82
+     },
+     {
+      "pay_date": "2025-06-18",
+      "amount": 599.35
+     },
+     {
+      "pay_date": "2026-02-19",
+      "amount": 2857.85
+     }
+    ],
+    "outstanding": 634441.48
+   },
+   {
+    "id": 37,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2025-11-21",
+    "limit": 391343.71,
+    "dpd_hist": [
+     95,
+     95,
+     5,
+     45,
+     0,
+     5,
+     190,
+     0,
+     5,
+     0,
+     95,
+     45,
+     190,
+     0,
+     31,
+     45,
+     190,
+     31,
+     0,
+     5,
+     0,
+     95,
+     null,
+     5
+    ],
+    "payments": [],
+    "outstanding": 106615.22
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "name": "cust22",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": null,
+  "salary": 44581.29
+ },
+ {
+  "id": 23,
+  "name": "cust23",
+  "dept": "Risk",
+  "city": "Jakarta",
+  "segment": "corporate",
+  "salary": 21089.67,
+  "loans": [
+   {
+    "id": 38,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2023-05-28",
+    "limit": 343558.52,
+    "dpd_hist": [
+     31,
+     null,
+     45
+    ],
+    "payments": []
+   },
+   {
+    "id": 39,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2026-01-21",
+    "limit": 382317.93,
+    "dpd_hist": [
+     190,
+     null,
+     5,
+     0,
+     0,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-21",
+      "amount": 479.27
+     },
+     {
+      "pay_date": "2026-04-15",
+      "amount": 8385.74
+     }
+    ],
+    "outstanding": 748130.11
+   },
+   {
+    "id": 40,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2023-03-19",
+    "limit": 153688.31,
+    "dpd_hist": [
+     0,
+     5,
+     5
+    ],
+    "payments": [],
+    "outstanding": 19665.65
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "name": "cust24",
+  "dept": "IT",
+  "city": "Bandung",
+  "segment": null,
+  "salary": 50947.67,
+  "loans": [
+   {
+    "id": 41,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2023-09-25",
+    "limit": 357991.84,
+    "dpd_hist": [
+     5,
+     31,
+     95
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-17",
+      "amount": 1026.91
+     }
+    ],
+    "outstanding": 653364.55
+   },
+   {
+    "id": 42,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2023-07-03",
+    "limit": 17307.35,
+    "dpd_hist": [
+     130,
+     31,
+     190,
+     0,
+     12,
+     0,
+     null,
+     95,
+     130,
+     130,
+     95,
+     0,
+     31,
+     190,
+     0,
+     5,
+     0,
+     31,
+     5,
+     null,
+     0,
+     0,
+     0,
+     0
+    ],
+    "payments": [],
+    "outstanding": 291939.53
+   },
+   {
+    "id": 43,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2023-03-18",
+    "limit": 473158.42,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-04-24",
+      "amount": 8305.69
+     },
+     {
+      "pay_date": "2025-07-07",
+      "amount": 1407.74
+     }
+    ],
+    "outstanding": 392430.07
+   },
+   {
+    "id": 44,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2025-08-27",
+    "limit": 420504.79,
+    "dpd_hist": [
+     null,
+     12,
+     12,
+     190,
+     45,
+     31,
+     5,
+     130,
+     0,
+     12,
+     31,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-27",
+      "amount": 283.51
+     },
+     {
+      "pay_date": "2025-05-07",
+      "amount": 3770.89
+     }
+    ]
+   },
+   {
+    "id": 45,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2024-07-25",
+    "limit": 756524.68,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-06-14",
+      "amount": 8140.50
+     },
+     {
+      "pay_date": "2025-02-19",
+      "amount": 7414.59
+     },
+     {
+      "pay_date": "2026-03-17",
+      "amount": 8487.52
+     }
+    ],
+    "outstanding": 545592.61
+   },
+   {
+    "id": 46,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2025-09-12",
+    "limit": 578446.65,
+    "dpd_hist": [
+     0,
+     45,
+     null,
+     null,
+     31,
+     5
+    ],
+    "payments": [],
+    "outstanding": 310654.80
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "name": "cust25",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": "corporate",
+  "salary": 52779.00,
+  "loans": []
+ },
+ {
+  "id": 26,
+  "name": "cust26",
+  "dept": "Ops",
+  "city": "Surabaya",
+  "segment": "sme",
+  "salary": 81803.11,
+  "loans": [
+   {
+    "id": 47,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2026-04-12",
+    "limit": 656330.41,
+    "dpd_hist": [
+     12,
+     95,
+     0,
+     0,
+     0,
+     0,
+     5,
+     130,
+     0,
+     0,
+     0,
+     190
+    ],
+    "payments": [],
+    "outstanding": 286760.69
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "name": "cust27",
+  "dept": "Risk",
+  "city": "Bandung",
+  "segment": "corporate",
+  "salary": 73907.82,
+  "loans": [
+   {
+    "id": 48,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2023-05-24",
+    "limit": 32583.43,
+    "dpd_hist": [
+     12,
+     130,
+     31,
+     95,
+     95,
+     95,
+     31,
+     null,
+     0,
+     130,
+     45,
+     12,
+     45,
+     0,
+     5,
+     5,
+     12,
+     190,
+     190,
+     0,
+     12,
+     130,
+     95,
+     31
+    ],
+    "payments": [],
+    "outstanding": 735694.74
+   },
+   {
+    "id": 49,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2023-12-23",
+    "limit": 821855.96,
+    "dpd_hist": [
+     130,
+     0,
+     95,
+     190,
+     95,
+     45,
+     0,
+     95,
+     31,
+     null,
+     null,
+     45
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-01-17",
+      "amount": 6335.10
+     },
+     {
+      "pay_date": "2026-04-03",
+      "amount": 8015.99
+     },
+     {
+      "pay_date": "2025-06-14",
+      "amount": 3564.12
+     }
+    ],
+    "outstanding": 305392.14
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "name": "cust28",
+  "dept": "Risk",
+  "city": "Jakarta",
+  "segment": "retail",
+  "salary": 77724.35
+ },
+ {
+  "id": 29,
+  "name": "cust29",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 81467.22,
+  "loans": [
+   {
+    "id": 50,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2026-03-25",
+    "limit": 110237.55,
+    "dpd_hist": [
+     190,
+     0,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-28",
+      "amount": 4239.23
+     },
+     {
+      "pay_date": "2025-07-26",
+      "amount": 6494.31
+     }
+    ],
+    "outstanding": 709747.12
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "name": "cust30",
+  "dept": "Finance",
+  "city": "Jakarta",
+  "segment": null,
+  "salary": 38491.78,
+  "loans": [
+   {
+    "id": 51,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2023-12-25",
+    "limit": 175293.72,
+    "dpd_hist": [
+     95,
+     190,
+     31,
+     190,
+     45,
+     190,
+     5,
+     95,
+     0,
+     0,
+     null,
+     0,
+     31,
+     null,
+     45,
+     0,
+     12,
+     0,
+     0,
+     5,
+     null,
+     0,
+     95,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-03-09",
+      "amount": 1525.19
+     },
+     {
+      "pay_date": "2025-02-17",
+      "amount": 8331.07
+     }
+    ],
+    "outstanding": null
+   },
+   {
+    "id": 52,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2023-11-16",
+    "limit": 791848.87,
+    "dpd_hist": [
+     130,
+     31,
+     95
+    ],
+    "payments": [],
+    "outstanding": 518154.61
+   },
+   {
+    "id": 53,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2026-04-09",
+    "limit": 865429.06,
+    "dpd_hist": [
+     0,
+     5,
+     0,
+     0,
+     0,
+     null
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-25",
+      "amount": 6840.08
+     }
+    ],
+    "outstanding": 278889.49
+   },
+   {
+    "id": 54,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2023-02-06",
+    "limit": 120201.63,
+    "dpd_hist": [
+     130,
+     0,
+     31,
+     0,
+     31,
+     0,
+     130,
+     95,
+     130,
+     130,
+     130,
+     31,
+     12,
+     45,
+     0,
+     5,
+     95,
+     0,
+     0,
+     0,
+     190,
+     95,
+     0,
+     45
+    ],
+    "payments": [],
+    "outstanding": 775930.27
+   },
+   {
+    "id": 55,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2025-04-13",
+    "limit": 113322.45,
+    "dpd_hist": [
+     0,
+     130,
+     null
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-02-21",
+      "amount": 7394.67
+     },
+     {
+      "pay_date": "2026-04-09",
+      "amount": 4376.75
+     },
+     {
+      "pay_date": "2026-04-03",
+      "amount": 6378.95
+     }
+    ],
+    "outstanding": 304725.33
+   },
+   {
+    "id": 56,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2026-04-04",
+    "limit": 752647.51,
+    "dpd_hist": [
+     190,
+     45,
+     31,
+     45,
+     0,
+     5
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-22",
+      "amount": 4507.79
+     },
+     {
+      "pay_date": "2025-06-22",
+      "amount": 3802.27
+     }
+    ],
+    "outstanding": 80818.48
+   }
+  ]
+ },
+ {
+  "id": 31,
+  "name": "cust31",
+  "dept": "Finance",
+  "city": null,
+  "segment": "sme",
+  "salary": 48008.56,
+  "loans": [
+   {
+    "id": 57,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2026-02-18",
+    "limit": 66716.81,
+    "dpd_hist": [
+     95,
+     5,
+     190,
+     12,
+     190,
+     31,
+     0,
+     31,
+     5,
+     45,
+     null,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-09-16",
+      "amount": 7869.47
+     },
+     {
+      "pay_date": "2025-02-26",
+      "amount": 4030.68
+     }
+    ],
+    "outstanding": 791960.49
+   },
+   {
+    "id": 58,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2024-01-07",
+    "limit": 493326.51,
+    "dpd_hist": [
+     0,
+     31,
+     190,
+     95,
+     45,
+     null
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-21",
+      "amount": 3940.04
+     },
+     {
+      "pay_date": "2025-09-21",
+      "amount": 6785.37
+     },
+     {
+      "pay_date": "2026-04-04",
+      "amount": 2154.47
+     },
+     {
+      "pay_date": "2026-04-06",
+      "amount": 4942.95
+     },
+     {
+      "pay_date": "2025-11-03",
+      "amount": 2400.54
+     }
+    ],
+    "outstanding": 124808.65
+   },
+   {
+    "id": 59,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2024-04-10",
+    "limit": 156857.56,
+    "dpd_hist": [
+     null,
+     null,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-02-21",
+      "amount": 1740.91
+     },
+     {
+      "pay_date": "2025-09-26",
+      "amount": 6559.46
+     },
+     {
+      "pay_date": "2026-01-20",
+      "amount": 1314.87
+     },
+     {
+      "pay_date": "2026-04-23",
+      "amount": 8177.71
+     },
+     {
+      "pay_date": "2025-11-09",
+      "amount": 7324.90
+     }
+    ],
+    "outstanding": 87751.87
+   }
+  ]
+ },
+ {
+  "id": 32,
+  "name": "cust32",
+  "dept": "Marketing",
+  "city": null,
+  "segment": null,
+  "salary": 80255.40,
+  "loans": [
+   {
+    "id": 60,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2024-12-08",
+    "limit": 762937.30,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-11-15",
+      "amount": 8565.30
+     },
+     {
+      "pay_date": "2025-11-23",
+      "amount": 5830.98
+     }
+    ],
+    "outstanding": 688094.85
+   }
+  ]
+ },
+ {
+  "id": 33,
+  "name": "cust33",
+  "dept": "Ops",
+  "city": "Jakarta",
+  "segment": "corporate",
+  "salary": 60379.41,
+  "loans": [
+   {
+    "id": 61,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2023-01-21",
+    "limit": 732189.86,
+    "dpd_hist": [
+     95,
+     45,
+     190,
+     31,
+     45,
+     null
+    ],
+    "payments": [],
+    "outstanding": 395290.80
+   }
+  ]
+ },
+ {
+  "id": 34,
+  "name": "cust34",
+  "dept": "Finance",
+  "city": "Surabaya",
+  "segment": "corporate",
+  "salary": 24503.48,
+  "loans": [
+   {
+    "id": 62,
+    "product_type": "personal loan",
+    "status": "active",
+    "open_date": "2024-02-07",
+    "limit": 175937.92,
+    "dpd_hist": [
+     45,
+     130,
+     5
+    ],
+    "payments": []
+   },
+   {
+    "id": 63,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2024-07-20",
+    "limit": 478112.99,
+    "dpd_hist": [
+     0,
+     null,
+     0,
+     45,
+     0,
+     45,
+     31,
+     190,
+     95,
+     12,
+     0,
+     0,
+     0,
+     0,
+     0,
+     95,
+     0,
+     130,
+     0,
+     0,
+     31,
+     31,
+     95,
+     0
+    ],
+    "payments": [],
+    "outstanding": 401729.25
+   },
+   {
+    "id": 64,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2026-03-26",
+    "limit": 812507.64,
+    "dpd_hist": [
+     null,
+     95,
+     12,
+     0,
+     31,
+     null
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-02",
+      "amount": 1252.01
+     },
+     {
+      "pay_date": "2025-07-01",
+      "amount": 1024.46
+     },
+     {
+      "pay_date": "2026-04-14",
+      "amount": 6702.69
+     },
+     {
+      "pay_date": "2025-02-05",
+      "amount": 5638.41
+     },
+     {
+      "pay_date": "2025-01-14",
+      "amount": 7505.29
+     }
+    ],
+    "outstanding": 656489.82
+   },
+   {
+    "id": 65,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2025-12-27",
+    "limit": 253102.93,
+    "dpd_hist": [
+     5,
+     45,
+     130
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-03",
+      "amount": 2496.75
+     },
+     {
+      "pay_date": "2025-06-12",
+      "amount": 4526.93
+     },
+     {
+      "pay_date": "2026-04-21",
+      "amount": 4210.35
+     },
+     {
+      "pay_date": "2026-04-15",
+      "amount": 3835.21
+     },
+     {
+      "pay_date": "2025-10-07",
+      "amount": 2934.70
+     }
+    ],
+    "outstanding": null
+   },
+   {
+    "id": 66,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2026-04-12",
+    "limit": 487101.67,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2026-02-07",
+      "amount": 3287.46
+     },
+     {
+      "pay_date": "2026-04-13",
+      "amount": 628.33
+     },
+     {
+      "pay_date": "2025-11-13",
+      "amount": 136.71
+     },
+     {
+      "pay_date": "2026-03-15",
+      "amount": 3852.83
+     },
+     {
+      "pay_date": "2026-04-26",
+      "amount": 3689.62
+     }
+    ],
+    "outstanding": 35488.14
+   },
+   {
+    "id": 67,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2024-06-08",
+    "limit": 600852.02,
+    "dpd_hist": [
+     130,
+     12,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-01-13",
+      "amount": 1450.80
+     },
+     {
+      "pay_date": "2026-04-06",
+      "amount": 7941.63
+     }
+    ],
+    "outstanding": 180128.93
+   }
+  ]
+ },
+ {
+  "id": 35,
+  "name": "cust35",
+  "dept": "Finance",
+  "city": null,
+  "segment": "retail",
+  "salary": 85517.31,
+  "loans": [
+   {
+    "id": 68,
+    "product_type": "personal loan",
+    "status": "active",
+    "open_date": "2024-11-05",
+    "limit": 344040.69,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-10-21",
+      "amount": 2168.88
+     },
+     {
+      "pay_date": "2025-06-22",
+      "amount": 8461.06
+     },
+     {
+      "pay_date": "2025-05-05",
+      "amount": 4608.40
+     }
+    ],
+    "outstanding": 40392.48
+   }
+  ]
+ },
+ {
+  "id": 36,
+  "name": "cust36",
+  "dept": "Ops",
+  "city": "Jakarta",
+  "segment": "corporate",
+  "salary": 42957.89,
+  "loans": [
+   {
+    "id": 69,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2024-06-18",
+    "limit": 454530.81,
+    "dpd_hist": [
+     0,
+     null,
+     5,
+     5,
+     31,
+     31
+    ],
+    "payments": [],
+    "outstanding": 113057.86
+   }
+  ]
+ },
+ {
+  "id": 37,
+  "name": "cust37",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "sme",
+  "salary": 72258.12,
+  "loans": [
+   {
+    "id": 70,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2023-07-18",
+    "limit": 473046.99,
+    "dpd_hist": [
+     12,
+     5,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-02-14",
+      "amount": 1525.60
+     },
+     {
+      "pay_date": "2026-04-01",
+      "amount": 2583.34
+     },
+     {
+      "pay_date": "2026-02-13",
+      "amount": 3156.21
+     },
+     {
+      "pay_date": "2026-03-12",
+      "amount": 4238.88
+     },
+     {
+      "pay_date": "2025-11-01",
+      "amount": 1083.49
+     }
+    ],
+    "outstanding": 702705.62
+   }
+  ]
+ },
+ {
+  "id": 38,
+  "name": "cust38",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": "sme",
+  "salary": 46597.32,
+  "loans": [
+   {
+    "id": 71,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2023-02-10",
+    "limit": 332850.10,
+    "dpd_hist": [
+     12,
+     190,
+     0,
+     null,
+     0,
+     0,
+     0,
+     0,
+     12,
+     130,
+     0,
+     0,
+     5,
+     31,
+     0,
+     0,
+     5,
+     45,
+     130,
+     12,
+     45,
+     null,
+     31,
+     190
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-05",
+      "amount": 490.14
+     }
+    ],
+    "outstanding": 321616.37
+   },
+   {
+    "id": 72,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2026-04-25",
+    "limit": 281470.15,
+    "dpd_hist": [],
+    "payments": []
+   },
+   {
+    "id": 73,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2024-10-05",
+    "limit": 217751.38,
+    "dpd_hist": [
+     45,
+     0,
+     95,
+     31,
+     null,
+     190,
+     0,
+     0,
+     0,
+     0,
+     0,
+     31
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-04-14",
+      "amount": 7711.01
+     },
+     {
+      "pay_date": "2025-04-28",
+      "amount": 7355.29
+     }
+    ],
+    "outstanding": 676784.33
+   }
+  ]
+ },
+ {
+  "id": 39,
+  "name": "cust39",
+  "dept": "Ops",
+  "city": "Bandung",
+  "segment": "retail",
+  "salary": 24573.62,
+  "loans": []
+ },
+ {
+  "id": 40,
+  "name": "cust40",
+  "dept": "Finance",
+  "city": "Surabaya",
+  "segment": "corporate",
+  "salary": 60050.43,
+  "loans": [
+   {
+    "id": 74,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2023-01-03",
+    "limit": 851416.93,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-08-18",
+      "amount": 1735.75
+     },
+     {
+      "pay_date": "2026-04-01",
+      "amount": 131.94
+     }
+    ],
+    "outstanding": 74549.71
+   }
+  ]
+ },
+ {
+  "id": 41,
+  "name": "cust41",
+  "dept": "Risk",
+  "city": null,
+  "segment": null,
+  "salary": 56875.85,
+  "loans": [
+   {
+    "id": 75,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2023-06-20",
+    "limit": 240687.76,
+    "dpd_hist": [
+     null,
+     31,
+     95,
+     0,
+     0,
+     5,
+     95,
+     0,
+     0,
+     190,
+     45,
+     0,
+     95,
+     95,
+     130,
+     130,
+     45,
+     31,
+     45,
+     null,
+     130,
+     0,
+     0,
+     null
+    ],
+    "payments": [],
+    "outstanding": 501291.36
+   }
+  ]
+ },
+ {
+  "id": 42,
+  "name": "cust42",
+  "dept": "IT",
+  "city": "Jakarta",
+  "segment": null,
+  "loans": [
+   {
+    "id": 76,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2025-06-19",
+    "limit": 764016.65,
+    "dpd_hist": [
+     45,
+     130,
+     0,
+     12,
+     31,
+     12
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-09",
+      "amount": 2133.55
+     },
+     {
+      "pay_date": "2025-02-26",
+      "amount": 4952.61
+     },
+     {
+      "pay_date": "2025-05-02",
+      "amount": 4415.12
+     }
+    ],
+    "outstanding": 739884.72
+   },
+   {
+    "id": 77,
+    "product_type": "personal loan",
+    "status": "active",
+    "open_date": "2023-09-24",
+    "limit": 537580.14,
+    "dpd_hist": [
+     31,
+     null,
+     31
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-22",
+      "amount": 6735.39
+     }
+    ],
+    "outstanding": 269946.49
+   }
+  ]
+ },
+ {
+  "id": 43,
+  "name": "cust43",
+  "dept": "Marketing",
+  "city": null,
+  "segment": null,
+  "salary": 64715.38,
+  "loans": []
+ },
+ {
+  "id": 44,
+  "name": "cust44",
+  "dept": "IT",
+  "city": "Bandung",
+  "segment": null,
+  "salary": 11956.54,
+  "loans": [
+   {
+    "id": 78,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2024-08-19",
+    "limit": 221695.85,
+    "dpd_hist": [
+     null,
+     0,
+     0,
+     0,
+     0,
+     45
+    ],
+    "payments": [],
+    "outstanding": 743452.95
+   }
+  ]
+ },
+ {
+  "id": 45,
+  "name": "cust45",
+  "dept": "IT",
+  "city": null,
+  "segment": "sme",
+  "salary": 60581.42,
+  "loans": [
+   {
+    "id": 79,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2023-02-06",
+    "limit": 751653.14,
+    "dpd_hist": [
+     0,
+     5,
+     45,
+     0,
+     0,
+     95,
+     0,
+     95,
+     12,
+     12,
+     5,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-06-05",
+      "amount": 7229.69
+     },
+     {
+      "pay_date": "2026-04-18",
+      "amount": 2989.22
+     }
+    ],
+    "outstanding": 559683.91
+   },
+   {
+    "id": 80,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2025-02-28",
+    "limit": 789424.08,
+    "dpd_hist": [
+     0,
+     31,
+     0,
+     130,
+     190,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-05-12",
+      "amount": 1434.57
+     },
+     {
+      "pay_date": "2025-05-04",
+      "amount": 6805.89
+     },
+     {
+      "pay_date": "2025-01-16",
+      "amount": 1506.89
+     }
+    ],
+    "outstanding": 265007.53
+   },
+   {
+    "id": 81,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2024-08-25",
+    "limit": 898222.27,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-01-16",
+      "amount": 2451.79
+     }
+    ],
+    "outstanding": 514571.64
+   }
+  ]
+ },
+ {
+  "id": 46,
+  "name": "cust46",
+  "dept": "Ops",
+  "city": null,
+  "segment": "sme",
+  "salary": 45366.46,
+  "loans": [
+   {
+    "id": 82,
+    "product_type": "credit card",
+    "status": "active",
+    "open_date": "2026-04-07",
+    "limit": 742869.43,
+    "dpd_hist": [
+     45,
+     130,
+     31,
+     130,
+     0,
+     0,
+     5,
+     12,
+     45,
+     null,
+     31,
+     5
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-07-12",
+      "amount": 8226.96
+     }
+    ]
+   },
+   {
+    "id": 83,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2024-11-06",
+    "limit": 877482.34,
+    "dpd_hist": [
+     0,
+     12,
+     31,
+     0,
+     0,
+     45,
+     0,
+     5,
+     95,
+     45,
+     190,
+     0
+    ],
+    "payments": [],
+    "outstanding": 606048.28
+   }
+  ]
+ },
+ {
+  "id": 47,
+  "name": "cust47",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "retail",
+  "salary": 38216.23,
+  "loans": []
+ },
+ {
+  "id": 48,
+  "name": "cust48",
+  "dept": "IT",
+  "city": "Medan",
+  "segment": null,
+  "salary": 36203.73,
+  "loans": [
+   {
+    "id": 84,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2025-08-15",
+    "limit": 581117.19,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-08-12",
+      "amount": 6845.32
+     },
+     {
+      "pay_date": "2026-04-24",
+      "amount": 6957.38
+     }
+    ],
+    "outstanding": 300917.53
+   }
+  ]
+ },
+ {
+  "id": 49,
+  "name": "cust49",
+  "dept": "Risk",
+  "city": "Medan",
+  "segment": "retail",
+  "salary": 46861.26,
+  "loans": [
+   {
+    "id": 85,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2025-08-05",
+    "limit": 758236.65,
+    "dpd_hist": [
+     130,
+     0,
+     12
+    ],
+    "payments": [],
+    "outstanding": null
+   }
+  ]
+ },
+ {
+  "id": 50,
+  "name": "cust50",
+  "dept": "Ops",
+  "city": null,
+  "segment": "corporate",
+  "salary": 36594.85,
+  "loans": [
+   {
+    "id": 86,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2026-04-13",
+    "limit": 376171.88,
+    "dpd_hist": [],
+    "payments": [],
+    "outstanding": 366367.69
+   },
+   {
+    "id": 87,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2025-08-02",
+    "limit": 593500.77,
+    "dpd_hist": [
+     0,
+     45,
+     95
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-03-02",
+      "amount": 5679.40
+     },
+     {
+      "pay_date": "2026-01-24",
+      "amount": 1101.41
+     }
+    ],
+    "outstanding": 711927.38
+   }
+  ]
+ },
+ {
+  "id": 51,
+  "name": "cust51",
+  "dept": "Finance",
+  "city": null,
+  "segment": "retail",
+  "salary": 13215.20,
+  "loans": []
+ },
+ {
+  "id": 52,
+  "name": "cust52",
+  "dept": "Marketing",
+  "city": "Medan",
+  "segment": null,
+  "loans": [
+   {
+    "id": 88,
+    "product_type": "paylater",
+    "status": "closed",
+    "open_date": "2024-07-18",
+    "limit": 648956.24,
+    "dpd_hist": [
+     95,
+     0,
+     12,
+     45,
+     45,
+     0,
+     null,
+     12,
+     130,
+     0,
+     190,
+     95,
+     0,
+     12,
+     31,
+     12,
+     0,
+     0,
+     45,
+     0,
+     190,
+     12,
+     0,
+     5
+    ],
+    "payments": [],
+    "outstanding": 398580.10
+   }
+  ]
+ },
+ {
+  "id": 53,
+  "name": "cust53",
+  "dept": "Risk",
+  "city": null,
+  "segment": "corporate",
+  "salary": 24897.72,
+  "loans": [
+   {
+    "id": 89,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2023-08-22",
+    "limit": 633864.14,
+    "dpd_hist": [
+     0,
+     95,
+     31,
+     0,
+     31,
+     95
+    ],
+    "payments": [],
+    "outstanding": 153063.08
+   },
+   {
+    "id": 90,
+    "product_type": "credit card",
+    "status": "closed",
+    "open_date": "2023-09-05",
+    "limit": 827099.16,
+    "dpd_hist": [
+     0,
+     12,
+     0,
+     0,
+     130,
+     5,
+     45,
+     0,
+     0,
+     12,
+     null,
+     0,
+     45,
+     0,
+     null,
+     95,
+     5,
+     190,
+     130,
+     130,
+     31,
+     45,
+     0,
+     12
+    ],
+    "payments": [],
+    "outstanding": 386677.35
+   },
+   {
+    "id": 91,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2023-01-27",
+    "limit": 895220.59,
+    "dpd_hist": [
+     95,
+     45,
+     null
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-27",
+      "amount": 6118.28
+     },
+     {
+      "pay_date": "2026-04-11",
+      "amount": 7921.22
+     }
+    ],
+    "outstanding": 792157.60
+   },
+   {
+    "id": 92,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2026-04-15",
+    "limit": 864901.72,
+    "dpd_hist": [
+     95,
+     0,
+     5,
+     5,
+     5,
+     0
+    ],
+    "payments": [],
+    "outstanding": 464690.36
+   },
+   {
+    "id": 93,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2024-06-09",
+    "limit": 409122.59,
+    "dpd_hist": [
+     31,
+     0,
+     95,
+     12,
+     95,
+     190,
+     0,
+     130,
+     45,
+     null,
+     0,
+     95,
+     45,
+     0,
+     12,
+     0,
+     0,
+     31,
+     0,
+     130,
+     95,
+     130,
+     0,
+     45
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-19",
+      "amount": 7275.56
+     },
+     {
+      "pay_date": "2026-04-09",
+      "amount": 2281.31
+     },
+     {
+      "pay_date": "2025-12-10",
+      "amount": 6990.43
+     }
+    ],
+    "outstanding": 31102.07
+   },
+   {
+    "id": 94,
+    "product_type": "personal loan",
+    "status": "active",
+    "open_date": "2023-06-23",
+    "limit": 99579.05,
+    "dpd_hist": [
+     0,
+     95,
+     190,
+     0,
+     95,
+     null
+    ],
+    "payments": [],
+    "outstanding": 511959.24
+   }
+  ]
+ },
+ {
+  "id": 54,
+  "name": "cust54",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": "corporate",
+  "salary": 16929.92
+ },
+ {
+  "id": 55,
+  "name": "cust55",
+  "dept": "IT",
+  "city": "Bandung",
+  "segment": "retail",
+  "salary": 48185.31,
+  "loans": [
+   {
+    "id": 95,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2026-04-18",
+    "limit": 574183.70,
+    "dpd_hist": [
+     12,
+     5,
+     45
+    ],
+    "payments": [],
+    "outstanding": 410227.64
+   },
+   {
+    "id": 96,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2026-01-13",
+    "limit": 181964.85,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-01-24",
+      "amount": 8481.60
+     },
+     {
+      "pay_date": "2025-01-06",
+      "amount": 7908.67
+     }
+    ],
+    "outstanding": 99084.23
+   }
+  ]
+ },
+ {
+  "id": 56,
+  "name": "cust56",
+  "dept": "Finance",
+  "city": "Jakarta",
+  "segment": "sme",
+  "salary": 38015.75,
+  "loans": [
+   {
+    "id": 97,
+    "product_type": "paylater",
+    "status": "written_off",
+    "open_date": "2023-11-21",
+    "limit": 648442.98,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-12-14",
+      "amount": 7122.88
+     }
+    ],
+    "outstanding": 637926.89
+   },
+   {
+    "id": 98,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2026-04-24",
+    "limit": 211973.50,
+    "dpd_hist": [
+     12,
+     12,
+     190
+    ],
+    "payments": [],
+    "outstanding": 421890.96
+   },
+   {
+    "id": 99,
+    "product_type": "mortgage",
+    "status": "closed",
+    "open_date": "2023-10-01",
+    "limit": 278617.94,
+    "dpd_hist": [
+     130,
+     95,
+     0,
+     0,
+     12,
+     190,
+     0,
+     0,
+     0,
+     12,
+     0,
+     190,
+     45,
+     5,
+     5,
+     null,
+     190,
+     130,
+     45,
+     null,
+     45,
+     0,
+     0,
+     0
+    ],
+    "payments": [],
+    "outstanding": 589298.15
+   },
+   {
+    "id": 100,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2025-05-27",
+    "limit": 383589.76,
+    "dpd_hist": [
+     12,
+     45,
+     95,
+     31,
+     95,
+     31
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-05",
+      "amount": 3568.27
+     },
+     {
+      "pay_date": "2026-02-24",
+      "amount": 7258.15
+     },
+     {
+      "pay_date": "2026-04-18",
+      "amount": 3069.80
+     },
+     {
+      "pay_date": "2025-02-26",
+      "amount": 4731.36
+     },
+     {
+      "pay_date": "2025-07-09",
+      "amount": 645.13
+     }
+    ]
+   },
+   {
+    "id": 101,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2023-01-24",
+    "limit": 157085.88,
+    "dpd_hist": [
+     5,
+     5,
+     null,
+     0,
+     0,
+     null,
+     31,
+     45,
+     null,
+     130,
+     130,
+     31,
+     12,
+     190,
+     0,
+     190,
+     12,
+     95,
+     12,
+     45,
+     130,
+     45,
+     190,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-03-28",
+      "amount": 2147.62
+     },
+     {
+      "pay_date": "2025-01-12",
+      "amount": 1703.16
+     },
+     {
+      "pay_date": "2026-04-04",
+      "amount": 6970.10
+     }
+    ],
+    "outstanding": 146762.62
+   },
+   {
+    "id": 102,
+    "product_type": "auto",
+    "status": "active",
+    "open_date": "2024-02-01",
+    "limit": 364017.92,
+    "dpd_hist": [
+     0,
+     0,
+     0,
+     5,
+     95,
+     190,
+     0,
+     95,
+     5,
+     5,
+     130,
+     45
+    ],
+    "payments": [
+     {
+      "pay_date": "2025-05-10",
+      "amount": 4262.63
+     }
+    ],
+    "outstanding": 689152.80
+   }
+  ]
+ },
+ {
+  "id": 57,
+  "name": "cust57",
+  "dept": "Marketing",
+  "city": "Medan",
+  "segment": null,
+  "salary": 33776.60,
+  "loans": [
+   {
+    "id": 103,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2023-06-22",
+    "limit": 635332.77,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2025-03-22",
+      "amount": 7985.21
+     }
+    ],
+    "outstanding": 688578.31
+   },
+   {
+    "id": 104,
+    "product_type": "personal loan",
+    "status": "written_off",
+    "open_date": "2023-08-08",
+    "limit": 749224.80,
+    "dpd_hist": [
+     0,
+     0,
+     0,
+     5,
+     130,
+     45,
+     31,
+     0,
+     null,
+     0,
+     45,
+     190,
+     12,
+     0,
+     190,
+     0,
+     0,
+     130,
+     0,
+     45,
+     95,
+     12,
+     95,
+     31
+    ],
+    "payments": [],
+    "outstanding": 523452.72
+   }
+  ]
+ },
+ {
+  "id": 58,
+  "name": "cust58",
+  "dept": "Ops",
+  "city": "Bandung",
+  "segment": "sme",
+  "salary": 34564.44,
+  "loans": [
+   {
+    "id": 105,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2024-10-28",
+    "limit": 11433.41,
+    "dpd_hist": [
+     0,
+     12,
+     130,
+     45,
+     12,
+     12
+    ],
+    "payments": [],
+    "outstanding": 134384.26
+   },
+   {
+    "id": 106,
+    "product_type": "mortgage",
+    "status": "written_off",
+    "open_date": "2025-06-11",
+    "limit": 661431.09,
+    "dpd_hist": [],
+    "payments": [
+     {
+      "pay_date": "2026-04-14",
+      "amount": 7027.05
+     },
+     {
+      "pay_date": "2026-04-08",
+      "amount": 2721.68
+     }
+    ],
+    "outstanding": 358647.99
+   }
+  ]
+ },
+ {
+  "id": 59,
+  "name": "cust59",
+  "dept": "Finance",
+  "city": "Bandung",
+  "segment": "retail",
+  "salary": 28517.52,
+  "loans": []
+ },
+ {
+  "id": 60,
+  "name": "cust60",
+  "dept": "Risk",
+  "city": null,
+  "segment": "sme",
+  "salary": 27430.03,
+  "loans": [
+   {
+    "id": 107,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2026-04-27",
+    "limit": 632963.76,
+    "dpd_hist": [
+     12,
+     45,
+     31,
+     5,
+     45,
+     95
+    ],
+    "payments": [],
+    "outstanding": 206910.49
+   },
+   {
+    "id": 108,
+    "product_type": "personal loan",
+    "status": "closed",
+    "open_date": "2024-06-02",
+    "limit": 11597.10,
+    "dpd_hist": [],
+    "payments": [],
+    "outstanding": 596911.94
+   },
+   {
+    "id": 109,
+    "product_type": "mortgage",
+    "status": "active",
+    "open_date": "2025-02-24",
+    "limit": 889262.99,
+    "dpd_hist": [
+     0,
+     0,
+     null,
+     95,
+     95,
+     5,
+     45,
+     190,
+     95,
+     0,
+     95,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-03-19",
+      "amount": 8075.57
+     }
+    ],
+    "outstanding": 342737.41
+   },
+   {
+    "id": 110,
+    "product_type": "auto",
+    "status": "written_off",
+    "open_date": "2025-08-10",
+    "limit": 304802.40,
+    "dpd_hist": [
+     null,
+     190,
+     95,
+     45,
+     0,
+     190,
+     5,
+     190,
+     5,
+     45,
+     31,
+     0,
+     0,
+     0,
+     31,
+     5,
+     5,
+     31,
+     0,
+     95,
+     5,
+     130,
+     130,
+     95
+    ],
+    "payments": [],
+    "outstanding": 27769.96
+   },
+   {
+    "id": 111,
+    "product_type": "credit card",
+    "status": "written_off",
+    "open_date": "2023-11-03",
+    "limit": 517602.54,
+    "dpd_hist": [
+     45,
+     0,
+     5,
+     null,
+     0,
+     5,
+     190,
+     5,
+     31,
+     12,
+     31,
+     31
+    ],
+    "payments": [],
+    "outstanding": 434380.33
+   },
+   {
+    "id": 112,
+    "product_type": "auto",
+    "status": "closed",
+    "open_date": "2023-10-24",
+    "limit": 837850.76,
+    "dpd_hist": [
+     190,
+     0,
+     0,
+     0,
+     null,
+     0,
+     95,
+     0,
+     null,
+     130,
+     0,
+     12,
+     31,
+     0,
+     0,
+     0,
+     190,
+     12,
+     130,
+     5,
+     130,
+     31,
+     45,
+     0
+    ],
+    "payments": [
+     {
+      "pay_date": "2026-04-15",
+      "amount": 6741.92
+     },
+     {
+      "pay_date": "2025-03-09",
+      "amount": 4000.71
+     }
+    ],
+    "outstanding": 400579.04
+   }
+  ]
+ }
+]

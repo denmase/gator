@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"testing"
+	"time"
 
 	"aggregator/gator"
 	"aggregator/gator/samples"
@@ -29,6 +30,17 @@ func rowMap(v interface{}) map[string]interface{} {
 		return m
 	}
 	return map[string]interface{}{}
+}
+
+// assertNull checks that an aggregate is SQL NULL (key present, value nil).
+func assertNull(t *testing.T, row map[string]interface{}, alias, label string) {
+	t.Helper()
+	v, exists := row[alias]
+	if !exists || v != nil {
+		t.Errorf("✗ %s: want NULL, got %v (present=%v)", label, v, exists)
+		return
+	}
+	t.Logf("✓ %-42s = NULL", label)
 }
 
 func assertF(t *testing.T, row map[string]interface{}, alias string, expected float64, label string) {
@@ -87,16 +99,18 @@ func TestPefindo(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	if len(results) != 1 {
 		t.Fatalf("expected 1 row, got %d", len(results))
 	}
 	row := rowMap(results[0])
-	assertF(t, row, "highestdpd",        0,         "highestDaysPastDue")
-	assertF(t, row, "totallimitsummary",  100000000, "summary.totalLimit (no doubling)")
-	assertF(t, row, "totallimitdetail",   100000000, "detailedFacilities.limit sum (20M+80M)")
-	assertF(t, row, "totalOSSummary",     50000000,  "summary.totalOutstanding (no doubling)")
-	assertF(t, row, "totalOSDetail",      50000000,  "detailedFacilities.outstandingBalance (10M+40M)")
+	assertF(t, row, "highestdpd", 0, "highestDaysPastDue")
+	assertF(t, row, "totallimitsummary", 100000000, "summary.totalLimit (no doubling)")
+	assertF(t, row, "totallimitdetail", 100000000, "detailedFacilities.limit sum (20M+80M)")
+	assertF(t, row, "totalOSSummary", 50000000, "summary.totalOutstanding (no doubling)")
+	assertF(t, row, "totalOSDetail", 50000000, "detailedFacilities.outstandingBalance (10M+40M)")
 }
 
 // ── Employees: mixed parent + array aggregation ───────────────────────────────
@@ -112,7 +126,9 @@ func TestEmployeesMixedAgg(t *testing.T) {
 		},
 	}
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	if len(results) == 0 {
 		t.Fatal("expected results, got none")
 	}
@@ -144,12 +160,14 @@ func TestLocalFilterNoDoubling(t *testing.T) {
 		},
 	}
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	if len(results) != 1 {
 		t.Fatalf("expected 1 row, got %d", len(results))
 	}
 	row := rowMap(results[0])
-	assertF(t, row, "sal",   35000000, "Budi salary (not doubled)")
+	assertF(t, row, "sal", 35000000, "Budi salary (not doubled)")
 	// CC-010(25M)+CC-011(55M)+CC-012(38M)+CC-013(0) = 118M
 	assertF(t, row, "cc_os", 118000000, "Budi CC outstanding sum")
 }
@@ -171,7 +189,9 @@ func TestDewi(t *testing.T) {
 		},
 	}
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	byName := map[string]map[string]interface{}{}
 	for _, r := range results {
 		row := rowMap(r)
@@ -183,7 +203,7 @@ func TestDewi(t *testing.T) {
 	t.Log("✓ Dewi present")
 	dewi := byName["Dewi"]
 	assertF(t, dewi, "ever_coll3", 0, "Dewi ever_coll3 (no credits)")
-	assertF(t, dewi, "new_acc",    0, "Dewi new_acc (no credits)")
+	assertF(t, dewi, "new_acc", 0, "Dewi new_acc (no credits)")
 }
 
 // ── count_date_last_n — generic date window count ────────────────────────────
@@ -209,7 +229,9 @@ func TestCountDateLastN(t *testing.T) {
 		},
 	}
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	if len(results) != 1 {
 		t.Fatalf("expected 1 row, got %d", len(results))
 	}
@@ -239,17 +261,19 @@ func TestCreditFullDSL(t *testing.T) {
 		Dataset: "credit",
 		GroupBy: []string{"name"},
 		Aggregations: []gator.AggConfig{
-			{Field: "credits.last_24_delq_hist", Op: "worst_last_n",    Alias: "worst_delq_6m",     Params: map[string]interface{}{"n": 6.0}},
-			{Field: "credits.last_24_delq_hist", Op: "worst_last_n",    Alias: "worst_delq_12m",    Params: map[string]interface{}{"n": 12.0}},
-			{Field: "credits.last_24_coll_hist", Op: "worst_last_n",    Alias: "max_coll_3m",       Params: map[string]interface{}{"n": 3.0}},
-			{Field: "credits.last_24_coll_hist", Op: "worst_last_n",    Alias: "max_coll_12m",      Params: map[string]interface{}{"n": 12.0}},
+			{Field: "credits.last_24_delq_hist", Op: "worst_last_n", Alias: "worst_delq_6m", Params: map[string]interface{}{"n": 6.0}},
+			{Field: "credits.last_24_delq_hist", Op: "worst_last_n", Alias: "worst_delq_12m", Params: map[string]interface{}{"n": 12.0}},
+			{Field: "credits.last_24_coll_hist", Op: "worst_last_n", Alias: "max_coll_3m", Params: map[string]interface{}{"n": 3.0}},
+			{Field: "credits.last_24_coll_hist", Op: "worst_last_n", Alias: "max_coll_12m", Params: map[string]interface{}{"n": 12.0}},
 			{Field: "credits.last_24_coll_hist", Op: "ever_has_last_n", Alias: "ever_coll_gte3_3m", Params: map[string]interface{}{"n": 3.0, "value": 3.0}},
-			{Field: "credits.open_date",         Op: "count_date_last_n", Alias: "new_accounts_3m", Params: map[string]interface{}{"n": 3.0, "ref_date": "2026-04-30"}},
+			{Field: "credits.open_date", Op: "count_date_last_n", Alias: "new_accounts_3m", Params: map[string]interface{}{"n": 3.0, "ref_date": "2026-04-30"}},
 		},
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	b, _ := json.MarshalIndent(results, "", "  ")
 	t.Logf("\n%s", string(b))
 
@@ -265,7 +289,7 @@ func TestCreditFullDSL(t *testing.T) {
 	} else {
 		t.Log("✓ Dewi present")
 		assertF(t, byName["Dewi"], "ever_coll_gte3_3m", 0, "Dewi ever_coll_gte3_3m")
-		assertF(t, byName["Dewi"], "new_accounts_3m",   0, "Dewi new_accounts_3m")
+		assertF(t, byName["Dewi"], "new_accounts_3m", 0, "Dewi new_accounts_3m")
 	}
 
 	checks := []struct {
@@ -273,29 +297,29 @@ func TestCreditFullDSL(t *testing.T) {
 		alias  string
 		expect float64
 	}{
-		{"Andi",  "worst_delq_6m",     100},
-		{"Andi",  "worst_delq_12m",    100},
-		{"Andi",  "max_coll_3m",         3},
-		{"Andi",  "max_coll_12m",         3},
-		{"Andi",  "ever_coll_gte3_3m",   1},
-		{"Andi",  "new_accounts_3m",      0},
-		{"Budi",  "worst_delq_6m",     150},
-		{"Budi",  "worst_delq_12m",    150},
-		{"Budi",  "max_coll_3m",         4},
-		{"Budi",  "max_coll_12m",         4},
-		{"Budi",  "ever_coll_gte3_3m",   1},
-		{"Budi",  "new_accounts_3m",      0},
-		{"Citra", "worst_delq_6m",       0},
-		{"Citra", "max_coll_3m",          1},
-		{"Citra", "ever_coll_gte3_3m",   0},
-		{"Fajar", "worst_delq_6m",     200},
-		{"Fajar", "worst_delq_12m",    200},
-		{"Fajar", "max_coll_3m",         5},
-		{"Fajar", "ever_coll_gte3_3m",  1},
-		{"Irfan", "worst_delq_6m",     100},
-		{"Irfan", "max_coll_3m",         3},
-		{"Irfan", "ever_coll_gte3_3m",  1},
-		{"Irfan", "new_accounts_3m",     0},
+		{"Andi", "worst_delq_6m", 100},
+		{"Andi", "worst_delq_12m", 100},
+		{"Andi", "max_coll_3m", 3},
+		{"Andi", "max_coll_12m", 3},
+		{"Andi", "ever_coll_gte3_3m", 1},
+		{"Andi", "new_accounts_3m", 0},
+		{"Budi", "worst_delq_6m", 150},
+		{"Budi", "worst_delq_12m", 150},
+		{"Budi", "max_coll_3m", 4},
+		{"Budi", "max_coll_12m", 4},
+		{"Budi", "ever_coll_gte3_3m", 1},
+		{"Budi", "new_accounts_3m", 0},
+		{"Citra", "worst_delq_6m", 0},
+		{"Citra", "max_coll_3m", 1},
+		{"Citra", "ever_coll_gte3_3m", 0},
+		{"Fajar", "worst_delq_6m", 200},
+		{"Fajar", "worst_delq_12m", 200},
+		{"Fajar", "max_coll_3m", 5},
+		{"Fajar", "ever_coll_gte3_3m", 1},
+		{"Irfan", "worst_delq_6m", 100},
+		{"Irfan", "max_coll_3m", 3},
+		{"Irfan", "ever_coll_gte3_3m", 1},
+		{"Irfan", "new_accounts_3m", 0},
 	}
 	for _, c := range checks {
 		row, ok := byName[c.name]
@@ -330,7 +354,9 @@ func TestGroupByArrayField(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	if len(results) == 0 {
 		t.Fatal("expected results, got none")
 	}
@@ -353,15 +379,15 @@ func TestGroupByArrayField(t *testing.T) {
 
 	// Andi active credit cards: CC-001(15M) + CC-004(28M) = 43M, count=2
 	if cc, ok := byType["credit card"]; ok {
-		assertF(t, cc, "active_os",    43000000, "Andi CC os (15M+28M)")
-		assertF(t, cc, "active_count",        2, "Andi CC count")
+		assertF(t, cc, "active_os", 43000000, "Andi CC os (15M+28M)")
+		assertF(t, cc, "active_count", 2, "Andi CC count")
 	} else {
 		t.Error("✗ 'credit card' row missing")
 	}
 	// Andi active personal loan: PL-002(45M), count=1
 	if pl, ok := byType["personal loan"]; ok {
 		assertF(t, pl, "active_os", 45000000, "Andi PL os")
-		assertF(t, pl, "active_count",      1, "Andi PL count")
+		assertF(t, pl, "active_count", 1, "Andi PL count")
 	} else {
 		t.Error("✗ 'personal loan' row missing")
 	}
@@ -384,7 +410,9 @@ func TestGroupByArrayFieldGhostRow(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	t.Logf("%d total rows", len(results))
 
 	foundDewi := false
@@ -397,7 +425,7 @@ func TestGroupByArrayFieldGhostRow(t *testing.T) {
 
 		if name == "Dewi" {
 			foundDewi = true
-			assertF(t, row, "active_os",    0, "Dewi ghost os=0")
+			assertNull(t, row, "active_os", "Dewi ghost os is NULL (SQL: SUM of no rows)")
 			assertF(t, row, "active_count", 0, "Dewi ghost count=0")
 		}
 		if name == "Andi" {
@@ -438,7 +466,9 @@ func TestGroupByArrayFieldWithWindowOp(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	t.Logf("%d rows", len(results))
 
 	for _, r := range results {
@@ -462,7 +492,7 @@ func TestGroupByArrayFieldWithWindowOp(t *testing.T) {
 		row := rowMap(r)
 		if fmt.Sprintf("%v", row["credits.product_type"]) == "credit card" {
 			assertF(t, row, "worst_coll_L3M", 3, "Andi CC worst_coll_L3M")
-			assertF(t, row, "active_count",   2, "Andi CC count (CC-001+CC-004)")
+			assertF(t, row, "active_count", 2, "Andi CC count (CC-001+CC-004)")
 			assertF(t, row, "active_os", 43000000, "Andi CC os (15M+28M)")
 		}
 	}
@@ -505,7 +535,9 @@ func TestExplodeNestedArrayPath(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	t.Logf("%d rows returned", len(results))
 
 	byType := map[string]map[string]interface{}{}
@@ -548,7 +580,9 @@ func TestExplodeTopLevelStillCorrect(t *testing.T) {
 		},
 	}
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 
 	byType := map[string]map[string]interface{}{}
 	for _, r := range results {
@@ -599,7 +633,9 @@ func TestDetectSchemaFromSampleSkipsEmptyArray(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	byName := map[string]map[string]interface{}{}
 	for _, r := range results {
 		row := rowMap(r)
@@ -614,9 +650,9 @@ func TestDetectSchemaFromSampleSkipsEmptyArray(t *testing.T) {
 	} else {
 		t.Error("✗ Andi missing")
 	}
-	// Dewi tetap muncul dengan 0
+	// Dewi tetap muncul; SUM tanpa baris = NULL (semantik SQL)
 	if dewi, ok := byName["Dewi"]; ok {
-		assertF(t, dewi, "total_os", 0, "Dewi total_os = 0 (ghost row)")
+		assertNull(t, dewi, "total_os", "Dewi total_os is NULL (ghost row)")
 	} else {
 		t.Error("✗ Dewi missing")
 	}
@@ -642,7 +678,9 @@ func TestExplodeModeParentFieldDedup(t *testing.T) {
 	}
 
 	results, err := gator.Aggregate(store, req)
-	if err != nil { t.Fatalf("Aggregate error: %v", err) }
+	if err != nil {
+		t.Fatalf("Aggregate error: %v", err)
+	}
 	byType := map[string]map[string]interface{}{}
 	for _, r := range results {
 		row := rowMap(r)
@@ -888,22 +926,31 @@ func TestNewWhereOperators(t *testing.T) {
 		t.Errorf("✗ $between: expected ≥3, got %.0f", n2)
 	}
 
-	// $within_months — open_date within 12 months
+	// $within_months — open_date within 12 months. Dates are relative to today
+	// so the test does not age.
+	now := time.Now()
+	recentStore := gator.NewStore()
+	recentStore.Register("recent", []interface{}{
+		map[string]interface{}{"name": "A", "credits": []interface{}{
+			map[string]interface{}{"account_no": "n1", "open_date": now.AddDate(0, -2, 0).Format("2006-01-02")},
+			map[string]interface{}{"account_no": "n2", "open_date": now.AddDate(-5, 0, 0).Format("2006-01-02")},
+		}},
+	})
 	req3 := gator.AggregateRequest{
-		Dataset: "employees",
+		Dataset: "recent",
 		LocalFilter: map[string]map[string]map[string]interface{}{
 			"credits": {"credits.open_date": {"$within_months": 12.0}},
 		},
 		Aggregations: []gator.AggConfig{{Field: "credits.account_no", Op: "count", Alias: "recent"}},
 	}
-	rows3, err := gator.Aggregate(store, req3)
+	rows3, err := gator.Aggregate(recentStore, req3)
 	if err != nil {
 		t.Fatalf("$within_months: %v", err)
 	}
 	recent, _ := gator.ToFloat64(rowMap(rows3[0])["recent"])
 	t.Logf("✓ $within_months: recent credits (12mo) = %.0f", recent)
-	if recent == 0 {
-		t.Error("✗ $within_months: expected some recent credits")
+	if recent != 1 {
+		t.Errorf("✗ $within_months: expected 1 recent credit, got %.0f", recent)
 	}
 }
 

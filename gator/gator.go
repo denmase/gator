@@ -305,11 +305,14 @@ func shallowCopyMapExcept(m map[string]interface{}, except string) map[string]in
 // finaliseAggValue converts internal avgAccum carriers to their final float64
 // value before placing the result in an output row. All other types pass through.
 func finaliseAggValue(v interface{}) interface{} {
-	if acc, ok := v.(avgAccum); ok {
-		if acc.Count == 0 {
+	switch x := v.(type) {
+	case avgAccum:
+		if x.Count == 0 {
 			return nil
 		}
-		return acc.Sum / float64(acc.Count)
+		return x.Sum / float64(x.Count)
+	case distinctSet:
+		return float64(len(x))
 	}
 	return v
 }
@@ -682,8 +685,18 @@ func aggregateExplodedTransparent(filtered []map[string]interface{}, req Aggrega
 			var vals []interface{}
 			if isArrayField {
 				for _, r := range rows {
-					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
-						vals = append(vals, v)
+					element, _ := GetFieldValue(r, explodePath)
+					elementMap, _ := element.(map[string]interface{})
+					if !inConfiguredDateWindow(elementMap, agg.Params) {
+						continue
+					}
+					// The field may sit inside a further array below the exploded one
+					// (loans.payments.amount while exploding loans): every inner
+					// element contributes a value, an inner empty array none.
+					for _, v := range collectLeafValues(r, strings.Split(agg.Field, ".")) {
+						if v != nil || agg.Op == "count_rows" {
+							vals = append(vals, v)
+						}
 					}
 				}
 			} else {
@@ -766,8 +779,18 @@ func aggregateExploded(filtered []map[string]interface{}, req AggregateRequest, 
 			if isArrayField {
 				// Array-level field: aggregate across all flat rows.
 				for _, r := range rows {
-					if v, ok := GetFieldValue(r, agg.Field); ok && v != nil {
-						vals = append(vals, v)
+					element, _ := GetFieldValue(r, explodePath)
+					elementMap, _ := element.(map[string]interface{})
+					if !inConfiguredDateWindow(elementMap, agg.Params) {
+						continue
+					}
+					// The field may sit inside a further array below the exploded one
+					// (loans.payments.amount while exploding loans): every inner
+					// element contributes a value, an inner empty array none.
+					for _, v := range collectLeafValues(r, strings.Split(agg.Field, ".")) {
+						if v != nil || agg.Op == "count_rows" {
+							vals = append(vals, v)
+						}
 					}
 				}
 			} else {
@@ -875,6 +898,8 @@ func aggregateNestedField(record map[string]interface{}, ca aggClassified, depth
 			}
 			if v, ok2 := GetFieldValue(elemMap, relField); ok2 {
 				vals = append(vals, v)
+			} else if ca.Op == "count_rows" {
+				vals = append(vals, nil) // one row per element even when the field is missing
 			}
 		}
 		if len(vals) == 0 {
@@ -916,4 +941,30 @@ func aggregateNestedField(record map[string]interface{}, ca aggClassified, depth
 		return nil
 	}
 	return ComputeAggregation(perElem, CrossRecordOp(ca.Op), ca.Params)
+}
+
+// collectLeafValues resolves a dot path against node and returns one value per
+// leaf. An array met along the way fans out over its elements (a primitive
+// history array at the leaf stays one value); a missing or null step yields one
+// nil, an empty array yields none.
+func collectLeafValues(node interface{}, parts []string) []interface{} {
+	if len(parts) == 0 {
+		return []interface{}{node}
+	}
+	switch cur := node.(type) {
+	case map[string]interface{}:
+		next, ok := cur[parts[0]]
+		if !ok {
+			return []interface{}{nil}
+		}
+		return collectLeafValues(next, parts[1:])
+	case []interface{}:
+		var out []interface{}
+		for _, elem := range cur {
+			out = append(out, collectLeafValues(elem, parts)...)
+		}
+		return out
+	default:
+		return []interface{}{nil}
+	}
 }

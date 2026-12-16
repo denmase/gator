@@ -311,7 +311,7 @@ func TestLoadResultConsistency(t *testing.T) {
 	refSalary := map[string]float64{}
 	refOS := map[string]float64{}
 	for _, r := range refRows {
-		row := r.(map[string]interface{})
+		row := gator.RowValues(r)
 		dept := fmt.Sprintf("%v", row["department"])
 		if v, ok := gator.ToFloat64(row["total_salary"]); ok {
 			refSalary[dept] = v
@@ -337,7 +337,7 @@ func TestLoadResultConsistency(t *testing.T) {
 					return
 				}
 				for _, r := range rows {
-					row := r.(map[string]interface{})
+					row := gator.RowValues(r)
 					dept := fmt.Sprintf("%v", row["department"])
 					if v, ok := gator.ToFloat64(row["total_salary"]); ok {
 						if ref, has := refSalary[dept]; has && v != ref {

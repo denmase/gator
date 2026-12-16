@@ -221,12 +221,8 @@ func applyLocalFiltersLazy(data []interface{}, localFilter map[string]map[string
 		// Lazy check: apakah record ini punya salah satu target array?
 		needsCopy := false
 		for _, sp := range specs {
-			parent, key, found := NavigateToParent(m, sp.parts)
-			if !found {
-				continue
-			}
-			if _, isArr := parent[key].([]interface{}); isArr {
-				needsCopy = true
+			forEachArrayTarget(m, sp.parts, func(map[string]interface{}, string) { needsCopy = true })
+			if needsCopy {
 				break
 			}
 		}
@@ -239,23 +235,10 @@ func applyLocalFiltersLazy(data []interface{}, localFilter map[string]map[string
 		// Record perlu di-filter: deep copy sekarang.
 		copied := DeepCopyMap(m)
 		for _, sp := range specs {
-			parent, key, found := NavigateToParent(copied, sp.parts)
-			if !found {
-				continue
-			}
-			arr, ok := parent[key].([]interface{})
-			if !ok {
-				continue
-			}
-			var kept []interface{}
-			for _, elem := range arr {
-				if elemMap, ok := elem.(map[string]interface{}); ok {
-					if EvaluateWhere(elemMap, sp.stripped) {
-						kept = append(kept, elem)
-					}
-				}
-			}
-			parent[key] = kept
+			sp := sp
+			forEachArrayTarget(copied, sp.parts, func(parent map[string]interface{}, key string) {
+				filterArrayInPlace(parent, key, sp.stripped)
+			})
 		}
 		result[i] = copied
 	}

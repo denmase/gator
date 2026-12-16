@@ -145,7 +145,7 @@ func TestCacheInvalidation(t *testing.T) {
 	}
 
 	r1, _ := gator.Aggregate(store, req)
-	sum1, _ := gator.ToFloat64(r1[0].(map[string]interface{})["s"])
+	sum1, _ := gator.ToFloat64(gator.RowValues(r1[0])["s"])
 	if sum1 != 300 {
 		t.Errorf("✗ before invalidation: sum=%.0f want 300", sum1)
 	} else {
@@ -157,7 +157,7 @@ func TestCacheInvalidation(t *testing.T) {
 		map[string]interface{}{"name": "Charlie", "value": 999.0},
 	})
 	r2, _ := gator.Aggregate(store, req)
-	sum2, _ := gator.ToFloat64(r2[0].(map[string]interface{})["s"])
+	sum2, _ := gator.ToFloat64(gator.RowValues(r2[0])["s"])
 	if sum2 != 999 {
 		t.Errorf("✗ after invalidation: sum=%.0f want 999 (stale cache!)", sum2)
 	} else {

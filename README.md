@@ -124,7 +124,7 @@ datasets:
 
 ### `localFilter`
 
-Filter elemen di dalam array **sebelum** aggregasi. Record parent yang arraynya kosong setelah filter **tetap muncul** di hasil dengan nilai `0`/`null` (ghost row).
+Filter elemen di dalam array **sebelum** aggregasi. Record parent yang arraynya kosong setelah filter **tetap muncul** di hasil (ghost row, seperti `LEFT JOIN`): kolom array `null`, `count` 0, `sum`/`avg`/`min`/`max` `null`.
 
 ### `where`
 
@@ -162,6 +162,30 @@ Engine mendeteksi mode secara otomatis.
 Format tanggal yang didukung: `YYYY-MM-DD` dan `YYYY-MM`.
 
 ---
+
+## Semantik SQL
+
+Record JSON diperlakukan seperti hasil `parent LEFT JOIN child LEFT JOIN grandchild`. Hasilnya dibandingkan dengan SQLite
+pada model 3 level (customer, loan, payment, riwayat dpd): `gator/testdata/sqlparity/gen.py` membangun tabel, mengekspor JSON
+bersarang, dan menjalankan query SQL; `gator/sqlparity_test.go` menjalankan DSL yang setara dan membandingkan hasilnya.
+`gator/sqlsemantics_handcalc_test.go` mengulang aturan utama pada 4 customer dengan jawaban hitung manual.
+Regenerasi fixture: `python3 gator/testdata/sqlparity/gen.py`.
+
+| Situasi | Hasil |
+|---|---|
+| `null` atau field hilang | Dilewati oleh `sum`, `avg`, `min`, `max`, `count`, `count_distinct`, dan `*_last_n` |
+| `sum`, `avg`, `min`, `max` (dan bentuk window-nya) atas himpunan kosong | `null`, bukan 0 |
+| `count`, `count_rows`, `count_distinct`, `count_last_n`, `ever_has_last_n`, `count_date_last_n`, `count_since` atas himpunan kosong | 0 |
+| `count_rows` | Satu per elemen array, walau field-nya `null` |
+| `count_distinct` | Himpunan nilai digabung lintas record dan level (bukan jumlah hitungan per record) |
+| `avg` | Berbobot atas semua nilai non-null, juga untuk array bersarang (bukan mean of means) |
+| `$eq/$gt/$gte/$lt/$lte` terhadap `null` | Tidak cocok |
+| `localFilter` / `where` pada array di dalam array | Berlaku di dalam setiap elemen luar |
+| `date_field` + `n`/`unit`/`ref_date` | Membatasi elemen array pada setiap level |
+
+Perbedaan yang disengaja dari SQL (ditandai `known_divergence` di test): `$ne`/`$nin` ikut mengembalikan `null`/field hilang,
+dan ukuran level parent saat `groupBy` memuat field array dihitung sekali per kunci grup parent (gunakan kolom parent yang unik
+agar sama dengan SQL).
 
 ## Format Data
 
